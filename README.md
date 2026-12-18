@@ -135,8 +135,21 @@ Built and proven on the TEST catalog:
   equal to a full build on invented runs in scratch schemas
   ([details](docs/extensions/02-incremental-gold-candidate.md)). The real Gold
   tables are still built in full and no job uses it.
+- **Next after v1.0.0:** the incremental Gold candidate is the **first addition**
+  after the first release. What is left to finish it is listed in
+  [what is not done yet](docs/extensions/02-incremental-gold-candidate.md#what-is-not-done-yet)
+  and in the roadmap below.
 - **Planned, not built:** Auto Loader ingestion, a Lakeflow comparison, a
   Databricks SQL dashboard, and proving snapshots against a real backlog change.
+
+### Roadmap after v1.0.0
+
+1. **Incremental Gold candidate (first addition).** Enable the Change Data Feed on
+   the real Silver tables, make an idle run a clean no-op, wrap the batch in a
+   Databricks job, prove it on a real data change, measure cost against the full
+   build, and decide how to handle deletions at the source.
+2. Then, in no fixed order: prove snapshots on a real backlog change, a small
+   Databricks SQL dashboard, Auto Loader ingestion, a Lakeflow comparison.
 
 ### Known limitations of the first edition
 

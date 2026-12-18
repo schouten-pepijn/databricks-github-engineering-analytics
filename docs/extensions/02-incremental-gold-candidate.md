@@ -1,7 +1,8 @@
 # Extension 2: The incremental Gold candidate
 
 > **Extension, not part of the first edition.** The first edition (documents 1 to 5)
-> is complete without this page.
+> is complete without this page. This is the **first planned addition after
+> v1.0.0**.
 
 The normal pipeline rebuilds the whole Gold layer on every run. This page explains
 the experiment that builds **only the Issues that changed**, and how we prove that
