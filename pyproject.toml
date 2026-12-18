@@ -90,5 +90,11 @@ markers = [
     "integration: requires Databricks Connect and a dedicated DEV catalog",
 ]
 
+[tool.basedpyright]
+# CI is "errors only". On GitHub Actions basedpyright ignores `--level error`
+# and counts every warning (about 2,000 from the "recommended" rules), so a
+# warning would fail the job. Only real errors may fail it.
+failOnWarnings = false
+
 [tool.databricks.environment]
 environment_version = "3"
