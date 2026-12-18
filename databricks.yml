@@ -27,7 +27,9 @@ variables:
   github_token_secret_key:
     description: Key of the GitHub token in the Databricks secret scope
   sql_warehouse_id:
-    description: SQL warehouse used by the native dbt Gold build task
+    description: >-
+      SQL warehouse used by the native dbt Gold build task. Supply it with
+      BUNDLE_VAR_sql_warehouse_id or --var; it is not stored in this file.
 
 targets:
   dev:
@@ -38,7 +40,7 @@ targets:
     mode: development
     default: true
     workspace:
-      host: https://your-workspace.cloud.databricks.com
+      # Host comes from the CLI profile (or DATABRICKS_HOST), never from this file.
       profile: databricks-dev
     variables:
       catalog: github_engineering_analytics_dev
@@ -53,12 +55,11 @@ targets:
       github_token_secret_scope: github-engineering-analytics
       github_token_secret_key: github-token
 
-      sql_warehouse_id: REDACTED_WAREHOUSE_ID
 
   test:
     mode: development
     workspace:
-      host: https://your-workspace.cloud.databricks.com
+      # Host comes from the CLI profile (or DATABRICKS_HOST), never from this file.
       profile: databricks-dev
     variables:
       catalog: github_engineering_analytics_test
@@ -70,14 +71,12 @@ targets:
       github_token_secret_scope: github-engineering-analytics
       github_token_secret_key: github-token
 
-      sql_warehouse_id: REDACTED_WAREHOUSE_ID
 
   prod:
     mode: production
     workspace:
-      host: https://your-workspace.cloud.databricks.com
-      # We explicitly deploy to /Workspace/Users/user@example.com to make sure we only have a single copy.
-      root_path: /Workspace/Users/user@example.com/.bundle/${bundle.name}/${bundle.target}
+      # Host comes from DATABRICKS_HOST or a profile. A fixed root path keeps a single copy.
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: github_engineering_analytics_prod
       schema: ${workspace.current_user.short_name}
@@ -92,5 +91,5 @@ targets:
       github_token_secret_key: github-token
 
     permissions:
-      - user_name: user@example.com
+      - user_name: ${workspace.current_user.userName}
         level: CAN_MANAGE

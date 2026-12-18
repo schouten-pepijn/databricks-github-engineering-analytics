@@ -38,6 +38,11 @@ flowchart LR
 
 ## Reading guide
 
+The project has a finished **first edition** and a set of **extensions**. The first
+edition is complete on its own; the extensions are experiments built on top of it.
+
+### First edition
+
 Read in this order. Each document stands on the previous one.
 
 | # | Document | Read it to learn |
@@ -47,8 +52,15 @@ Read in this order. Each document stands on the previous one.
 | 3 | [The pipeline](docs/03-pipeline.md) | The job DAG, what each task does, the run lifecycle, and how failures are handled. |
 | 4 | [Replay and snapshots](docs/04-replay-and-snapshots.md) | Manifests, replaying the past, and daily backlog snapshots. |
 | 5 | [Operations](docs/05-operations.md) | Environments, commands, jobs, testing, releases, resetting, and troubleshooting. |
-| 6 | [Change Data Feed](docs/06-change-data-feed.md) | How to find only the Issues that changed between two Delta versions, the rules that are easy to get wrong, and what is not done yet. |
-| 7 | [Incremental Gold candidate](docs/07-incremental-gold-candidate.md) | Building only the changed Issues, proving the result equals a full build, and moving the consumer positions last. |
+
+### Extensions
+
+Optional and not wired into the real pipeline. They build on the first edition.
+
+| Document | Read it to learn |
+|---|---|
+| [Extension 1: Change Data Feed](docs/extensions/01-change-data-feed.md) | How to find only the Issues that changed between two Delta versions, the rules that are easy to get wrong, and what is not done yet. |
+| [Extension 2: Incremental Gold candidate](docs/extensions/02-incremental-gold-candidate.md) | Building only the changed Issues, proving the result equals a full build, and moving the consumer positions last. |
 
 ## Where things live
 
@@ -102,23 +114,47 @@ Why these tools stay in TEST, and what it would take to move them, is explained 
 
 ## Status
 
+### First edition (finished)
+
 Built and proven on the TEST catalog:
 
-- Extraction to Bronze, normalization to Silver, Gold star schema built with dbt,
-  and a run lifecycle that only commits progress after Gold passed.
+- Extraction to Bronze (pagination, retries, rate limiting), normalization to
+  Silver with idempotent MERGE, Gold star schema built with dbt, and a run
+  lifecycle that only commits progress after Gold passed.
+- One Databricks Job runs the whole chain, Bronze to Gold, and finalizes the
+  watermark last.
 - Immutable replay manifests and replay of Bronze into isolated Silver tables.
 - Daily snapshot models with their own manual Job.
-- A tool that finds the Issues that changed between two Delta versions, using the
-  Change Data Feed ([details](docs/06-change-data-feed.md)).
-- An incremental Gold candidate for `fact_issue` and `bridge_issue_label`, proven
-  equal to a full build, with consumer positions that move only after a successful
-  comparison ([details](docs/07-incremental-gold-candidate.md)). Both are proven on
-  invented runs in scratch schemas, not switched on for the real tables, and no job
-  uses them yet.
+- DEV, TEST and PROD bundle targets, and GitHub Actions CI.
 
-Not built yet: Auto Loader ingestion and a Lakeflow comparison. They are planned
-learning steps, not features.
+### Extensions (experimental, not in the real pipeline)
 
-One proof is still open: the snapshot logic for a *changing* backlog (an issue
-that closes, a label that is removed) is proven on a fixture, but the real data
-contains no such change yet. See [Replay and snapshots](docs/04-replay-and-snapshots.md#what-is-proven-and-what-is-not).
+- **Change Data Feed**: a tool that finds the Issues that changed between two
+  Delta versions ([details](docs/extensions/01-change-data-feed.md)).
+- **Incremental Gold candidate** for `fact_issue` and `bridge_issue_label`, proven
+  equal to a full build on invented runs in scratch schemas
+  ([details](docs/extensions/02-incremental-gold-candidate.md)). The real Gold
+  tables are still built in full and no job uses it.
+- **Planned, not built:** Auto Loader ingestion, a Lakeflow comparison, a
+  Databricks SQL dashboard, and proving snapshots against a real backlog change.
+
+### Known limitations of the first edition
+
+- **Changing backlog is unproven on real data.** The snapshot logic for an issue
+  that closes or a label that is removed is proven on a fixture only. See
+  [Replay and snapshots](docs/04-replay-and-snapshots.md#what-is-proven-and-what-is-not).
+- **No schedules.** Jobs are started by hand. `prod` is defined and deployable,
+  but it is not scheduled and not used for experiments.
+- **Integration tests are opt-in.** They need Databricks Connect and a dedicated
+  catalog (`task test:integration`) and cover ingestion, Silver, control tables
+  and changed-issue detection. CI runs lint, types, unit tests, the wheel build
+  and `dbt parse`, but never queries Databricks. Gold and snapshots are verified
+  by dbt tests and manual proof scripts.
+- **One source repository.** The bundle is configured for `psf/requests` only.
+- **No dashboard.** Gold is ready for BI, but none ships with the project.
+
+### Before tagging v1.0.0
+
+1. Run `task check` and `task test:integration`; confirm the DEV and TEST job
+   runs are green.
+2. Tag `v1.0.0`.

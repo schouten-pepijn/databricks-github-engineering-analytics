@@ -1,9 +1,12 @@
-# 6. Change Data Feed: finding what changed
+# Extension 1: Change Data Feed: finding what changed
+
+> **Extension, not part of the first edition.** The first edition (documents 1 to 5)
+> is complete without this page.
 
 The pipeline builds Gold from Silver. Today it rebuilds everything every time.
 This page explains the tool that makes a smaller rebuild possible: reading **only
 the Issues that changed** between two points in time. Read
-[Concepts](01-concepts.md) first if "MERGE", "Delta version" or "lineage" are new.
+[Concepts](../01-concepts.md) first if "MERGE", "Delta version" or "lineage" are new.
 
 > **Status.** This is proven on TEST with invented runs and small fixture tables.
 > It is **not** switched on for the real Bronze and Silver tables yet, and nothing
@@ -92,7 +95,7 @@ flowchart LR
 ## The code
 
 Everything lives in
-[`silver/changed_issues.py`](../src/github_engineering_analytics/silver/changed_issues.py).
+[`silver/changed_issues.py`](../../src/github_engineering_analytics/silver/changed_issues.py).
 
 ```python
 from github_engineering_analytics.silver.changed_issues import (
@@ -205,6 +208,6 @@ Be clear about the limits of what was proven:
 - **Cost is not measured.** The filter pairs rows with a join. That is fine for
   7,233 Issues; the cost on larger tables has not been measured.
 
-The next page builds on this one: [7. The incremental Gold candidate](07-incremental-gold-candidate.md).
+The next page builds on this one: [Extension 2: The incremental Gold candidate](02-incremental-gold-candidate.md).
 
-Back to the [README](../README.md).
+Back to the [README](../../README.md).

@@ -1,9 +1,12 @@
-# 7. The incremental Gold candidate
+# Extension 2: The incremental Gold candidate
+
+> **Extension, not part of the first edition.** The first edition (documents 1 to 5)
+> is complete without this page.
 
 The normal pipeline rebuilds the whole Gold layer on every run. This page explains
 the experiment that builds **only the Issues that changed**, and how we prove that
 the smaller build gives exactly the same answer as the full one. Read
-[Change Data Feed](06-change-data-feed.md) first: it explains how the changed
+[Extension 1: Change Data Feed](01-change-data-feed.md) first: it explains how the changed
 Issues are found.
 
 > **Status.** This is a **learning route on TEST**, proven on invented runs in
@@ -35,7 +38,7 @@ Four pieces make this work.
 dbt can only read tables, so the changed-Issue keys from the Change Data Feed are
 written to a Delta table first.
 
-[`write_workset`](../src/github_engineering_analytics/orchestration/workset_table.py)
+[`write_workset`](../../src/github_engineering_analytics/orchestration/workset_table.py)
 writes one row per changed Issue, with only the three key columns. It is built to be
 safe to run by accident:
 
@@ -76,17 +79,17 @@ Gold tables with results from a frozen copy.
 The live Silver moves on with every run, so a full build and an incremental build
 would see different input. The proof therefore first copies the four Silver tables at
 **pinned Delta versions** into their own schema
-([`freeze_silver`](../src/github_engineering_analytics/orchestration/silver_freeze.py)).
+([`freeze_silver`](../../src/github_engineering_analytics/orchestration/silver_freeze.py)).
 Each table has its own version numbers, so each is pinned separately.
 
-[`scripts/compare_gold_candidate.py`](../scripts/compare_gold_candidate.py) then
+[`scripts/compare_gold_candidate.py`](../../scripts/compare_gold_candidate.py) then
 compares the candidate with the full build in both directions (`EXCEPT ALL`, so a
 duplicate row counts) and compares the row counts.
 
 ## 4. Positions that move last
 
 The consumer must remember how far it has read. A control table
-([`DeltaCdfConsumerPositionRepository`](../src/github_engineering_analytics/control/cdf_consumer_position_repository.py))
+([`DeltaCdfConsumerPositionRepository`](../../src/github_engineering_analytics/control/cdf_consumer_position_repository.py))
 stores one row per consumer and source table: the last Delta version processed.
 
 - **All positions are written in a single MERGE**, so the Issues position and the
@@ -95,7 +98,7 @@ stores one row per consumer and source table: the last Delta version processed.
   equal or higher.
 - The next range is `position + 1` up to the current version.
 
-[`run_batch`](../src/github_engineering_analytics/orchestration/incremental_batch.py)
+[`run_batch`](../../src/github_engineering_analytics/orchestration/incremental_batch.py)
 fixes the order:
 
 ```mermaid
@@ -203,8 +206,8 @@ checked. Check the outcome, not only that the tests are green.
 - **Hand-linked inputs.** The script links the source versions and the frozen copy by
   hand.
 - **Deletions at the source** are still invisible, as described on the
-  [Change Data Feed page](06-change-data-feed.md#what-is-not-done-yet).
+  [Change Data Feed page](01-change-data-feed.md#what-is-not-done-yet).
 - **Cost is not measured.** Whether the incremental build is actually cheaper is a
   question for the measuring sprint.
 
-Back to the [README](../README.md).
+Back to the [README](../../README.md).

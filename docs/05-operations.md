@@ -35,7 +35,12 @@ Defined as targets in [`databricks.yml`](../databricks.yml).
 | `test` | `github_engineering_analytics_test` | development | Where experiments, replays and snapshots run. |
 | `prod` | `github_engineering_analytics_prod` | production | Single managed copy; not used for experiments. |
 
-Deploying is always a deliberate act: nothing deploys on its own.
+Deploying is always a deliberate act: nothing deploys on its own. Jobs have no
+schedule; the pipeline job is started by hand (or by an external orchestrator).
+
+The bundle holds no workspace host, warehouse ID or user name. Supply them from
+your environment, for example `DATABRICKS_HOST` or a CLI profile, and
+`BUNDLE_VAR_sql_warehouse_id` for the SQL warehouse.
 
 ### Why replays and snapshots run only in TEST
 
@@ -178,9 +183,10 @@ no longer exist as rows, and the next pipeline run is a full load again.
 | Timestamps shifted by hours when read locally | Databricks Connect returns naive local time. Compare in Spark (`to_date`, UTC session) rather than in Python. |
 | Run stuck in `running` | See [recovering failed runs](03-pipeline.md#when-something-fails). |
 
-Related: [6. Change Data Feed](06-change-data-feed.md) covers the scratch scripts
+Related extensions (not part of the first edition):
+[Change Data Feed](extensions/01-change-data-feed.md) covers the scratch scripts
 and the integration tests for finding changed Issues, and
-[7. The incremental Gold candidate](07-incremental-gold-candidate.md) covers the
-scratch schemas and scripts of the incremental build.
+[The incremental Gold candidate](extensions/02-incremental-gold-candidate.md)
+covers the scratch schemas and scripts of the incremental build.
 
 Back to the [README](../README.md).
