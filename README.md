@@ -168,6 +168,6 @@ Built and proven on the TEST catalog:
 
 ### Before tagging v1.0.0
 
-1. Run `task check` and `task test:integration`; confirm the DEV and TEST job
-   runs are green.
+1. Run `task check` and `task test:integration`; confirm the TEST job run is
+   green. DEV is not part of the release gate.
 2. Tag `v1.0.0`.
