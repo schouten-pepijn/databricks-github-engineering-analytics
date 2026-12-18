@@ -131,6 +131,9 @@ def main() -> None:
         now=datetime.now(UTC),
         fail_after_write=args.fail_after_write,
     )
+    if result.idle:
+        print("BATCH idle: no Silver table has a new version; nothing to do")
+        return
     print(
         "BATCH",
         {

@@ -40,6 +40,9 @@ class BatchResult:
     ranges: Mapping[str, ChangeRange]
     workset_rows: int
     committed_positions: Mapping[str, int]
+    # True when no Silver table had a new version: nothing was read, built,
+    # compared or committed. The positions are returned unchanged.
+    idle: bool = False
 
 
 def plan_ranges(
@@ -100,8 +103,19 @@ def run_batch(
     exactly what gets committed. A commit that lands in Silver while the batch
     runs is therefore not covered by the new position, and is read next time.
     """
+    stored = positions.get_positions(CONSUMER_NAME)
+    if (
+        stored
+        and set(stored) == set(current_versions)
+        and all(current_versions[table] <= stored[table] for table in current_versions)
+    ):
+        # No table has a new version since the stored position: a clean no-op.
+        # A partial change (one table moved, the other did not) is still refused
+        # by plan_ranges, because that case is not proven yet.
+        return BatchResult({}, 0, dict(stored), idle=True)
+
     ranges = plan_ranges(
-        stored=positions.get_positions(CONSUMER_NAME),
+        stored=stored,
         baseline=baseline,
         current=current_versions,
     )

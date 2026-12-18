@@ -115,6 +115,28 @@ def test_a_successful_batch_moves_the_positions_last() -> None:
     assert result.committed_positions == CURRENT
 
 
+def test_an_idle_run_is_a_clean_no_op() -> None:
+    harness = Harness(stored=dict(CURRENT))
+
+    result = harness.run(baseline=None)
+
+    assert result.idle is True
+    assert result.workset_rows == 0
+    assert result.committed_positions == CURRENT
+    assert harness.calls == []
+    harness.positions.commit_positions.assert_not_called()
+
+
+def test_a_partial_change_is_still_refused() -> None:
+    harness = Harness(stored={"t.issues": 4, "t.labels": 3})
+
+    with pytest.raises(NothingToProcessError, match="t.issues"):
+        harness.run(baseline=None)
+
+    assert harness.calls == []
+    harness.positions.commit_positions.assert_not_called()
+
+
 def test_a_failed_comparison_leaves_the_positions_alone() -> None:
     harness = Harness()
 
