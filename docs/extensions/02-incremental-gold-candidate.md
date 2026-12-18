@@ -202,8 +202,9 @@ checked. Check the outcome, not only that the tests are green.
   range for both tables, so `plan_ranges` refuses if one has nothing new, even when
   the other does. Both Silver writers run a MERGE on every run, so this should not
   happen, but a run without any change has not been proven.
-- **An idle run is an error.** A run with no new versions ends in
-  `NothingToProcessError` instead of a clean "nothing to do".
+- **A partial change is still an error.** If only one of the two Silver tables
+  has a new version, the batch stops with `NothingToProcessError`. A run with no
+  new version on either table is a clean no-op (`idle`), which is tested.
 - **Hand-linked inputs.** The script links the source versions and the frozen copy by
   hand.
 - **Deletions at the source** are still invisible, as described on the
