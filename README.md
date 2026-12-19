@@ -145,8 +145,8 @@ These were added after `v1.0.0` or are not part of it.
 ### Roadmap after v1.0.0
 
 1. **Incremental Gold (first addition).** The job runs on TEST and has merged real
-   changes. Still open: see a label removal on real data, prove the failure path
-   in the job, measure cost against the full build, clean up after failed runs,
+   changes, and a mismatch was shown to move no position. Still open: see a label
+   removal on real data, measure cost against the full build, clean up after failed runs,
    and decide how to handle deletions at the source. Only then is switching the
    real Gold tables over worth discussing.
 2. Then, in no fixed order: prove snapshots on a real backlog change, a small
