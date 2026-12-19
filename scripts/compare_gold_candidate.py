@@ -10,7 +10,7 @@ from github_engineering_analytics.orchestration.gold_candidate_compare import (
 )
 
 CATALOG = "github_engineering_analytics_test"
-CANDIDATE_SCHEMA = "github_analytics_s5_cand"
+CANDIDATE_SCHEMA = "github_analytics_s5_proof_cand"
 FULL_SCHEMA = "github_analytics_s5_full_end"
 
 

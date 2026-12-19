@@ -35,9 +35,10 @@ CATALOG = "github_engineering_analytics_test"
 SOURCE_SCHEMA = "github_analytics_s4_projection"
 FROZEN_SCHEMA = "github_analytics_s5_frozen_end_v4"
 WORKSET_SCHEMA = "github_analytics_s5_workset_proof"
-CANDIDATE_SCHEMA = "github_analytics_s5_cand"
-# Scratch control schema: the real positions table is never touched here.
-CONTROL_SCHEMA = "github_analytics_s5_control"
+CANDIDATE_SCHEMA = "github_analytics_s5_proof_cand"
+# Own schemas for this proof: the batch job keeps its candidate and positions in
+# other ones, and invented rows must never be mixed into them.
+CONTROL_SCHEMA = "github_analytics_s5_proof_control"
 
 ISSUES = f"{CATALOG}.{SOURCE_SCHEMA}.github_issues"
 ISSUE_LABELS = f"{CATALOG}.{SOURCE_SCHEMA}.github_issue_labels"
