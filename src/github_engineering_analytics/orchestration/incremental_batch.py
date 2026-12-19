@@ -45,6 +45,19 @@ class BatchResult:
     idle: bool = False
 
 
+def is_idle(stored: Mapping[str, int], current: Mapping[str, int]) -> bool:
+    """Return True when no table has a new version since its stored position.
+
+    A partial change (one table moved, the other did not) is not idle: it is
+    refused by plan_ranges, because that case is not proven yet.
+    """
+    return (
+        bool(stored)
+        and set(stored) == set(current)
+        and all(current[table] <= stored[table] for table in current)
+    )
+
+
 def plan_ranges(
     *,
     stored: Mapping[str, int],
@@ -104,14 +117,7 @@ def run_batch(
     runs is therefore not covered by the new position, and is read next time.
     """
     stored = positions.get_positions(CONSUMER_NAME)
-    if (
-        stored
-        and set(stored) == set(current_versions)
-        and all(current_versions[table] <= stored[table] for table in current_versions)
-    ):
-        # No table has a new version since the stored position: a clean no-op.
-        # A partial change (one table moved, the other did not) is still refused
-        # by plan_ranges, because that case is not proven yet.
+    if is_idle(stored, current_versions):
         return BatchResult({}, 0, dict(stored), idle=True)
 
     ranges = plan_ranges(
