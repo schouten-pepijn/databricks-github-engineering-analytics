@@ -20,7 +20,7 @@ github-engineering-analytics-full-load = "github_engineering_analytics.orchestra
 github-engineering-analytics-finalize-success = "github_engineering_analytics.orchestration.finalizer_entrypoint:success_cli"
 github-engineering-analytics-finalize-failure = "github_engineering_analytics.orchestration.finalizer_entrypoint:failure_cli"
 github-engineering-analytics-replay-silver = "github_engineering_analytics.orchestration.silver_replay_entrypoint:cli"
-
+github-engineering-analytics-prepare-batch = "github_engineering_analytics.orchestration.batch_prepare_entrypoint:cli"
 
 [dependency-groups]
 dev = [
