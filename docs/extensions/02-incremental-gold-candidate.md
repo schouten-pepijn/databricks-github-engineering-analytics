@@ -178,6 +178,21 @@ The last run is the one that shows the point: dbt merged a small workset into th
 existing candidate and the result equals a full build. It reported 6 rows of
 lineage drift in `fact_issue`, which is expected (see below).
 
+### The failure path in the job (19 December 2026)
+
+One row of the candidate (Issue 1) was changed by hand, after a new full load.
+
+| Run | Result | Positions (issues / labels) |
+|---|---|---|
+| `155684301636394` pinned 70 / 54 | `compare_and_commit` failed: 1 row differs in `fact_issue` | stayed at 68 / 53 |
+| `329911734660437` after restoring the row | succeeded, 0 differences | moved to 70 / 54 |
+
+The failed run kept its frozen and full schemas; they were dropped by hand.
+
+A hand edit is only repaired by the next merge of that Issue. An Issue that never
+changes keeps the wrong value, and every later run keeps failing until the row is
+restored or the candidate is rebuilt.
+
 ### On invented data in scratch schemas
 
 The hard cases were proven earlier with
@@ -251,8 +266,6 @@ checked. Check the outcome, not only that the tests are green.
   consumers still use the full build.
 - **A removed label is not confirmed on real data.** The bridge row count did not
   change in the live run; the case is proven on invented data only.
-- **The failure path is not proven in the job.** That a mismatch moves no position
-  is covered by unit tests and the scratch proof, not by a failing job run.
 - **Cost is not measured.** Every run also pays for a full build, to compare. The
   speed gain only appears once that check is no longer needed on every run.
 - **A partial change is still an error.** If only one of the two Silver tables
