@@ -1,0 +1,104 @@
+resources:
+  jobs:
+    github_incremental_batch:
+      name: "[TEST] GitHub incremental Gold batch"
+      description: >-
+        TEST only, started by hand. Builds the incremental Gold candidate from the
+        changed Issues, proves it equals a full build of the same frozen input, and
+        only then moves the consumer positions. Writes only to
+        github_analytics_s5_* schemas; nothing serves the candidate.
+
+      # Two batches would read the same positions and write the same candidate.
+      max_concurrent_runs: 1
+
+      # Only for the first run, when no position is stored yet: the Silver
+      # versions the change feed is read after. Leave empty on every later run.
+      parameters:
+        - name: baseline_issues
+          default: ""
+        - name: baseline_labels
+          default: ""
+
+      email_notifications:
+        on_failure:
+          - ${workspace.current_user.userName}
+
+      tasks:
+        - task_key: prepare
+          environment_key: python
+          # prepare freezes into new tables and refuses existing ones, so a
+          # retry of a half-finished attempt would only fail again.
+          max_retries: 0
+          disable_auto_optimization: true
+          python_wheel_task:
+            package_name: github_engineering_analytics
+            entry_point: github-engineering-analytics-prepare-batch
+            # Job parameters are pushed down to this task automatically.
+            named_parameters:
+              catalog: ${var.catalog}
+              run-id: "{{job.run_id}}"
+
+        - task_key: build_full
+          environment_key: dbt
+          depends_on:
+            - task_key: prepare
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}/dbt
+            warehouse_id: ${var.sql_warehouse_id}
+            catalog: ${var.catalog}
+            schema: github_analytics_gold
+            commands:
+              # run, not build: the tests of these models need dimension tables
+              # that a frozen build does not create.
+              - >-
+                dbt run --select fact_issue bridge_issue_label --vars
+                '{"silver_schema": "github_analytics_s5_frozen_r{{job.run_id}}",
+                "gold_output_schema": "github_analytics_s5_full_r{{job.run_id}}"}'
+
+        - task_key: build_candidate
+          environment_key: dbt
+          depends_on:
+            - task_key: build_full
+          dbt_task:
+            source: WORKSPACE
+            project_directory: ${workspace.file_path}/dbt
+            warehouse_id: ${var.sql_warehouse_id}
+            catalog: ${var.catalog}
+            schema: github_analytics_gold
+            commands:
+              - >-
+                dbt run --select tag:candidate --vars
+                '{"silver_schema": "github_analytics_s5_frozen_r{{job.run_id}}",
+                "gold_output_schema": "github_analytics_s5_cand",
+                "workset_schema": "github_analytics_s5_workset"}'
+
+        - task_key: compare_and_commit
+          environment_key: python
+          depends_on:
+            - task_key: build_candidate
+          max_retries: 0
+          disable_auto_optimization: true
+          python_wheel_task:
+            package_name: github_engineering_analytics
+            entry_point: github-engineering-analytics-commit-batch
+            # Positional parameters on purpose: job parameters are pushed down to
+            # named_parameters tasks, and this task accepts no baseline options.
+            parameters:
+              - "--catalog"
+              - ${var.catalog}
+              - "--run-id"
+              - "{{job.run_id}}"
+
+      environments:
+        - environment_key: python
+          spec:
+            environment_version: "3"
+            dependencies:
+              - ../dist/*.whl
+
+        - environment_key: dbt
+          spec:
+            environment_version: "3"
+            dependencies:
+              - dbt-databricks==1.12.3
