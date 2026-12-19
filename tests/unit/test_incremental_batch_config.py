@@ -1,3 +1,6 @@
+import ast
+from pathlib import Path
+
 import pytest
 
 from github_engineering_analytics.orchestration.incremental_batch_config import (
@@ -5,6 +8,7 @@ from github_engineering_analytics.orchestration.incremental_batch_config import 
 )
 
 CATALOG = "github_engineering_analytics_test"
+SCRIPTS = Path(__file__).parents[2] / "scripts"
 
 
 def test_per_run_schemas_are_named_after_the_run() -> None:
@@ -56,3 +60,29 @@ def test_a_bad_run_id_is_refused(run_id: str) -> None:
 def test_a_non_test_catalog_is_refused() -> None:
     with pytest.raises(ValueError):
         IncrementalBatchConfig(catalog="github_engineering_analytics_prod", run_id="1")
+
+
+def _constants(script: str) -> dict[str, str]:
+    """Read the string constants of a script without importing it."""
+    tree = ast.parse((SCRIPTS / script).read_text(encoding="utf-8"))
+    return {
+        target.id: node.value.value
+        for node in tree.body
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant)
+        for target in node.targets
+        if isinstance(target, ast.Name) and isinstance(node.value.value, str)
+    }
+
+
+@pytest.mark.parametrize(
+    "script", ["run_incremental_batch.py", "compare_gold_candidate.py"]
+)
+def test_the_proof_scripts_never_write_the_jobs_schemas(script: str) -> None:
+    config = IncrementalBatchConfig(catalog=CATALOG, run_id="1")
+    job = {
+        config.candidate_schema,
+        config.workset_schema,
+        config.control.control_schema,
+    }
+
+    assert not job & set(_constants(script).values())
