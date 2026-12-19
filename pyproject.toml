@@ -21,6 +21,7 @@ github-engineering-analytics-finalize-success = "github_engineering_analytics.or
 github-engineering-analytics-finalize-failure = "github_engineering_analytics.orchestration.finalizer_entrypoint:failure_cli"
 github-engineering-analytics-replay-silver = "github_engineering_analytics.orchestration.silver_replay_entrypoint:cli"
 github-engineering-analytics-prepare-batch = "github_engineering_analytics.orchestration.batch_prepare_entrypoint:cli"
+github-engineering-analytics-commit-batch = "github_engineering_analytics.orchestration.batch_commit_entrypoint:cli"
 
 [dependency-groups]
 dev = [
