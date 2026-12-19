@@ -1,8 +1,7 @@
 # Extension 2: The incremental Gold candidate
 
 > **Extension, not part of the first edition.** The first edition (documents 1 to 5)
-> is complete without this page. This is the **first planned addition after
-> v1.0.0**.
+> is complete without this page. This is the **first addition after v1.0.0**.
 
 The normal pipeline rebuilds the whole Gold layer on every run. This page explains
 the experiment that builds **only the Issues that changed**, and how we prove that
@@ -10,10 +9,10 @@ the smaller build gives exactly the same answer as the full one. Read
 [Extension 1: Change Data Feed](01-change-data-feed.md) first: it explains how the changed
 Issues are found.
 
-> **Status.** This is a **learning route on TEST**, proven on invented runs in
-> scratch schemas. The real Gold tables, the real Jobs and the existing consumers
-> are untouched, and Change Data Feed is not switched on for the real tables yet.
-> See [What is not done yet](#what-is-not-done-yet).
+> **Status.** A manual **TEST job** that reads the real TEST Silver tables and has
+> merged real changes. It writes only to `github_analytics_s5_*` schemas. The real
+> Gold tables and their consumers are untouched. See
+> [What is not done yet](#what-is-not-done-yet).
 
 ## The idea
 
@@ -83,9 +82,9 @@ would see different input. The proof therefore first copies the four Silver tabl
 ([`freeze_silver`](../../src/github_engineering_analytics/orchestration/silver_freeze.py)).
 Each table has its own version numbers, so each is pinned separately.
 
-[`scripts/compare_gold_candidate.py`](../../scripts/compare_gold_candidate.py) then
-compares the candidate with the full build in both directions (`EXCEPT ALL`, so a
-duplicate row counts) and compares the row counts.
+[`compare_gold_candidate`](../../src/github_engineering_analytics/orchestration/gold_candidate_compare.py)
+then compares the candidate with the full build in both directions (`EXCEPT ALL`,
+so a duplicate row counts) and reports the row counts.
 
 ## 4. Positions that move last
 
@@ -126,10 +125,63 @@ The versions are read **before** the batch and are exactly what gets committed. 
 write that lands in Silver while the batch runs is therefore not covered by the new
 position, and is read next time.
 
+## The job
+
+`github_incremental_batch` (`[TEST] GitHub incremental Gold batch`, in
+[`resources/incremental_batch.job.yml`](../../resources/incremental_batch.job.yml))
+runs the steps above as four tasks. It is started by hand.
+
+```mermaid
+flowchart LR
+    P["prepare<br/>(Python)"] --> F["build_full<br/>(dbt)"]
+    F --> C["build_candidate<br/>(dbt)"]
+    C --> M["compare_and_commit<br/>(Python)"]
+```
+
+| Task | What it does |
+|---|---|
+| `prepare` | Reads the Silver versions, plans the ranges, freezes the four Silver tables, writes the workset, and records the versions in `batch_inputs`. |
+| `build_full` | `dbt run` of `fact_issue` and `bridge_issue_label` on the frozen copy. |
+| `build_candidate` | `dbt run` of the two candidate models on the same copy. |
+| `compare_and_commit` | Compares, commits the positions only if equal, then drops the frozen and full schemas. |
+
+The dbt steps are separate `dbt_task`s because a Python task has no dbt
+credentials: the job supplies them to a `dbt_task` itself.
+
+| Schema (`github_analytics_s5_...`) | Holds | Lifetime |
+|---|---|---|
+| `cand` | the candidate tables | grows from run to run |
+| `workset` | the changed Issue keys | replaced every run |
+| `control` | `cdf_consumer_positions`, `batch_inputs` | permanent |
+| `frozen_r<run id>`, `full_r<run id>` | this run's input and full build | dropped after success |
+
+An **idle run** (no new Silver version) skips no task: the workset is empty, the
+positions stay where they are, and the comparison still runs.
+
+**When a task fails**, no position moves. The frozen and full schemas stay for
+inspection. Start a new run instead of repairing the failed one, because `prepare`
+refuses to write over tables it already froze. Drop the leftover schemas by hand.
+
 ## What was proven
 
-On the scratch projection (the invented runs from the Change Data Feed page), with
-Silver frozen at the baseline and at the end:
+### In the job, on real TEST data (19 December 2026)
+
+The first run (`461278545765024`, baseline 66 / 50) found no candidate tables, so
+dbt built them from all of Silver. The two runs after it:
+
+| Run | Workset | `fact_issue` rows | Bridge rows | Differences |
+|---|---|---|---|---|
+| `1121352505495717` no new data | 0 (`idle`) | 7,260 | 1,461 | 0 |
+| `1016003393655759` after a full load | 3 changed Issues | 7,262 | 1,461 | 0 |
+
+The last run is the one that shows the point: dbt merged a small workset into the
+existing candidate and the result equals a full build. It reported 6 rows of
+lineage drift in `fact_issue`, which is expected (see below).
+
+### On invented data in scratch schemas
+
+The hard cases were proven earlier with
+[`scripts/run_incremental_batch.py`](../../scripts/run_incremental_batch.py):
 
 | Case | Issue | Result |
 |---|---|---|
@@ -145,7 +197,6 @@ direction. The recovery proof ran like this:
    then the run stops. The position table has **no rows**.
 2. The same run without the flag: the same 4-row workset, the comparison passes and
    **both positions move to version 4 in one commit**.
-3. A third run: refused, because no table has a new version.
 
 ### The one known difference: `source_run_id`
 
@@ -158,35 +209,37 @@ columns out of the equality check and reports them separately as
 
 ## Run it yourself
 
-All steps need the TEST catalog and write only to `github_analytics_s5_*` schemas
-and one scratch control schema.
+The job needs the TEST catalog and `BUNDLE_VAR_sql_warehouse_id` (see
+[Operations](../05-operations.md)).
 
 ```bash
-# unit tests, no Databricks needed
-uv run pytest -m "not integration" -q
+task bundle:deploy:test
 
-# dbt unit tests of the two candidate models
-uv run dbt test --project-dir dbt --profiles-dir dbt \
-  --select "test_type:unit,tag:candidate"
+# First run only, when no position is stored yet. The baseline is the Silver
+# version before the last pipeline write, after the feed was switched on.
+databricks bundle run -t test github_incremental_batch \
+  --params "baseline_issues=<version>,baseline_labels=<version>"
 
-# one batch on the scratch projection; the first run needs a baseline
-uv run python scripts/run_incremental_batch.py \
-  --baseline-issues 3 --baseline-labels 3 --fail-after-write
-uv run python scripts/run_incremental_batch.py \
-  --baseline-issues 3 --baseline-labels 3
+# Every later run
+databricks bundle run -t test github_issues_full_load
+databricks bundle run -t test github_incremental_batch
 ```
 
-Before a repeat, the candidate must be rebuilt at the baseline with
-`dbt run --select tag:candidate --full-refresh` against the frozen baseline schema,
-and the scratch schemas from the previous proof must be removed.
+Find the versions with `DESCRIBE HISTORY` on `github_issues` and
+`github_issue_labels`. To start over, drop the `cand` and `control` schemas.
+
+The scratch proof (`scripts/run_incremental_batch.py`) keeps its candidate and
+positions in `github_analytics_s5_proof_cand` and
+`github_analytics_s5_proof_control`, so its invented rows never reach the job's
+tables. A test guards that separation.
 
 ## How it is tested
 
 | Level | What | Where |
 |---|---|---|
-| Unit tests | Safety guards of `write_workset`; the order of the batch steps (the positions are committed last); the planning rules; the position MERGE (one call, `>=`, both key columns) | `tests/unit/test_workset_table.py`, `test_incremental_batch.py`, `test_cdf_consumer_position_repository.py` |
+| Unit tests | Safety guards of `write_workset`; the batch order (positions committed last); the planning rules; the position and batch-input MERGEs; the comparison; both job entry points; the job file's schema names | `tests/unit/test_workset_table.py`, `test_incremental_batch*.py`, `test_batch_*.py`, `test_gold_candidate_compare.py`, `test_cdf_consumer_position_repository.py` |
 | dbt unit tests | The incremental SELECT of both models, for a first run and an incremental run | `dbt/models/gold_candidate/*.yml` |
-| Live proof | The whole route on real Delta tables in TEST, including the pre-hook, which a unit test cannot run | `scripts/workset_table_proof.py`, `scripts/run_incremental_batch.py`, `scripts/compare_gold_candidate.py` |
+| Live proof | The job on real TEST tables; the hard cases on invented data | the runs above, `scripts/workset_table_proof.py` |
 
 Mock tests cannot see everything. A typo in a test helper (`return_vale`) and a space
 inside a table name constant (`"changed_issues "`) both passed until the result was
@@ -194,22 +247,20 @@ checked. Check the outcome, not only that the tests are green.
 
 ## What is not done yet
 
-- **Not switched on for the real tables.** Change Data Feed is not enabled on the
-  real TEST Silver tables yet. That needs a deploy, a run, and a decision of its own.
 - **Not a switch-over.** Nothing serves the candidate, and the existing Gold
   consumers still use the full build.
-- **A table without a new version stops the batch.** `changed_issue_keys` needs a
-  range for both tables, so `plan_ranges` refuses if one has nothing new, even when
-  the other does. Both Silver writers run a MERGE on every run, so this should not
-  happen, but a run without any change has not been proven.
+- **A removed label is not confirmed on real data.** The bridge row count did not
+  change in the live run; the case is proven on invented data only.
+- **The failure path is not proven in the job.** That a mismatch moves no position
+  is covered by unit tests and the scratch proof, not by a failing job run.
+- **Cost is not measured.** Every run also pays for a full build, to compare. The
+  speed gain only appears once that check is no longer needed on every run.
 - **A partial change is still an error.** If only one of the two Silver tables
-  has a new version, the batch stops with `NothingToProcessError`. A run with no
-  new version on either table is a clean no-op (`idle`), which is tested.
-- **Hand-linked inputs.** The script links the source versions and the frozen copy by
-  hand.
+  has a new version, the batch stops with `NothingToProcessError`.
+- **Failed runs leave schemas behind**, to be dropped by hand.
+- **TEST only.** The job has not run on DEV or PROD, and the code refuses a catalog
+  that does not end in `_test`.
 - **Deletions at the source** are still invisible, as described on the
   [Change Data Feed page](01-change-data-feed.md#what-is-not-done-yet).
-- **Cost is not measured.** Whether the incremental build is actually cheaper is a
-  question for the measuring sprint.
 
 Back to the [README](../../README.md).

@@ -55,12 +55,12 @@ Read in this order. Each document stands on the previous one.
 
 ### Extensions
 
-Optional and not wired into the real pipeline. They build on the first edition.
+Optional and not part of the real pipeline. They build on the first edition.
 
 | Document | Read it to learn |
 |---|---|
 | [Extension 1: Change Data Feed](docs/extensions/01-change-data-feed.md) | How to find only the Issues that changed between two Delta versions, the rules that are easy to get wrong, and what is not done yet. |
-| [Extension 2: Incremental Gold candidate](docs/extensions/02-incremental-gold-candidate.md) | Building only the changed Issues, proving the result equals a full build, and moving the consumer positions last. |
+| [Extension 2: Incremental Gold candidate](docs/extensions/02-incremental-gold-candidate.md) | Building only the changed Issues in a TEST job, proving the result equals a full build, and moving the consumer positions last. |
 
 ## Where things live
 
@@ -129,25 +129,26 @@ Built and proven on the TEST catalog:
 
 ### Extensions (experimental, not in the real pipeline)
 
-- **Change Data Feed**: a tool that finds the Issues that changed between two
-  Delta versions ([details](docs/extensions/01-change-data-feed.md)).
-- **Incremental Gold candidate** for `fact_issue` and `bridge_issue_label`, proven
-  equal to a full build on invented runs in scratch schemas
-  ([details](docs/extensions/02-incremental-gold-candidate.md)). The real Gold
-  tables are still built in full and no job uses it.
-- **Next after v1.0.0:** the incremental Gold candidate is the **first addition**
-  after the first release. What is left to finish it is listed in
-  [what is not done yet](docs/extensions/02-incremental-gold-candidate.md#what-is-not-done-yet)
-  and in the roadmap below.
+These were added after `v1.0.0` or are not part of it.
+
+- **Change Data Feed**: finds the Issues that changed between two Delta versions.
+  It is switched on for the two Silver tables it reads on TEST
+  ([details](docs/extensions/01-change-data-feed.md)).
+- **Incremental Gold batch** for `fact_issue` and `bridge_issue_label`. A manual
+  TEST job merges only the changed Issues into a candidate, proves the result
+  equals a full build of the same input, and only then moves its positions
+  ([details](docs/extensions/02-incremental-gold-candidate.md)). Nothing serves
+  the candidate: the real Gold tables are still built in full.
 - **Planned, not built:** Auto Loader ingestion, a Lakeflow comparison, a
   Databricks SQL dashboard, and proving snapshots against a real backlog change.
 
 ### Roadmap after v1.0.0
 
-1. **Incremental Gold candidate (first addition).** Enable the Change Data Feed on
-   the real Silver tables, make an idle run a clean no-op, wrap the batch in a
-   Databricks job, prove it on a real data change, measure cost against the full
-   build, and decide how to handle deletions at the source.
+1. **Incremental Gold (first addition).** The job runs on TEST and has merged real
+   changes. Still open: see a label removal on real data, prove the failure path
+   in the job, measure cost against the full build, clean up after failed runs,
+   and decide how to handle deletions at the source. Only then is switching the
+   real Gold tables over worth discussing.
 2. Then, in no fixed order: prove snapshots on a real backlog change, a small
    Databricks SQL dashboard, Auto Loader ingestion, a Lakeflow comparison.
 
@@ -165,9 +166,3 @@ Built and proven on the TEST catalog:
   by dbt tests and manual proof scripts.
 - **One source repository.** The bundle is configured for `psf/requests` only.
 - **No dashboard.** Gold is ready for BI, but none ships with the project.
-
-### Before tagging v1.0.0
-
-1. Run `task check` and `task test:integration`; confirm the TEST job run is
-   green. DEV is not part of the release gate.
-2. Tag `v1.0.0`.
