@@ -190,15 +190,14 @@ uv run python scripts/check_changed_issues.py   # proves an unreadable range fai
 
 Be clear about the limits of what was proven:
 
-- **CDF is off on the real tables until the code is deployed.** The Issues and
-  Issue-label Silver writers now switch it on when they ensure their table (only if
-  it is not already on), but the real TEST tables only get it after the wheel is
-  deployed and a pipeline run has called `ensure_table`. Because CDF is not
-  retroactive, the history before it is enabled can never be recovered.
-- **No real Job runtime.** The checks ran through Databricks Connect and on a SQL
-  warehouse, not inside a deployed Job on the serverless environment the Jobs use.
-- **No real change in real data.** The proof uses invented runs. The real TEST data
-  has not had an Issue that closed or changed labels between two runs.
+- **On for TEST only.** The Issues and Issue-label Silver writers switch the feed on
+  when they ensure their table. On TEST both tables have it. CDF is not
+  retroactive, so history before that moment can never be recovered. DEV and PROD
+  are not checked.
+- **Real changes: a first sample only.** The
+  [incremental Gold job](02-incremental-gold-candidate.md#the-job) has processed
+  real changes on TEST. A closed Issue or a removed label has not been confirmed in
+  real data; those cases are proven on invented runs.
 - **Deletions at the source are invisible.** If GitHub removes an Issue, a later
   full load simply does not return it. Bronze is append-only and Silver never
   deletes it, so CDF never sees a delete. Between two full loads on TEST the count

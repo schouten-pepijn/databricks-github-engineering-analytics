@@ -92,6 +92,7 @@ All jobs are defined in [`resources/`](../resources) and deployed together.
 | `[TEST] GitHub Gold failure-path probe` (`github_gold_failure_probe`) | Proves a Gold failure leaves the watermark untouched. | `databricks bundle run -t test github_gold_failure_probe` |
 | `[TEST] GitHub Silver replay` (`github_silver_replay`) | Replays a manifest into isolated Silver tables. | `task replay:silver:test -- manifest_id=<id>,execution_id=<new id>` |
 | `[TEST] GitHub daily snapshot` (`github_daily_snapshot`) | Builds the daily snapshot models for a manifest and date range. | `databricks bundle run -t test github_daily_snapshot --params manifest_id=<id>,start_date=<date>,end_date=<date>` |
+| `[TEST] GitHub incremental Gold batch` (`github_incremental_batch`) | Extension: merges changed Issues into a candidate and compares it with a full build. | `databricks bundle run -t test github_incremental_batch` (the first run needs [baseline parameters](extensions/02-incremental-gold-candidate.md#run-it-yourself)) |
 
 The replay and snapshot jobs have **empty default parameters on purpose**: a
 forgotten value fails immediately instead of reading the wrong data.
@@ -187,6 +188,6 @@ Related extensions (not part of the first edition):
 [Change Data Feed](extensions/01-change-data-feed.md) covers the scratch scripts
 and the integration tests for finding changed Issues, and
 [The incremental Gold candidate](extensions/02-incremental-gold-candidate.md)
-covers the scratch schemas and scripts of the incremental build.
+covers the incremental job, its scratch schemas and what to do when it fails.
 
 Back to the [README](../README.md).
