@@ -242,6 +242,8 @@ def _known_table_names(
         config.silver_issue_labels_table,
         config.watermark_table,
         config.pipeline_runs_table,
+        # Evidence about the Bronze rows, so it is emptied together with them.
+        config.bronze_issue_removals_table,
     )
     if not include_all:
         return python_owned_tables

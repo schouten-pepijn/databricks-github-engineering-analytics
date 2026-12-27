@@ -31,6 +31,11 @@ class PipelineConfig:
         return f"{self.catalog}.{self.bronze_schema}.github_issues_raw"
 
     @property
+    def bronze_issue_removals_table(self) -> str:
+        """Return append-only evidence that GitHub no longer lists an Issue."""
+        return f"{self.catalog}.{self.bronze_schema}.github_issue_removals"
+
+    @property
     def silver_issues_table(self) -> str:
         """Return one current normalized Issue per repository-scoped Issue ID.
 

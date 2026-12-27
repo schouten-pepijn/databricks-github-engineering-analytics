@@ -1,0 +1,33 @@
+resources:
+  jobs:
+    github_record_removals:
+      name: "[TEST] GitHub record removed issues"
+      description: >-
+        TEST only, started by hand. Appends one Bronze row for each Issue that
+        GitHub answers 404 or 410 for. Does not change Silver or Gold.
+
+      # Two runs would record the same removals twice.
+      max_concurrent_runs: 1
+
+      tasks:
+        - task_key: record_removals
+          environment_key: python
+          max_retries: 0
+          disable_auto_optimization: true
+          python_wheel_task:
+            package_name: github_engineering_analytics
+            entry_point: github-engineering-analytics-record-removals
+            named_parameters:
+              catalog: ${var.catalog}
+              owner: ${var.github_owner}
+              repository: ${var.github_repository}
+              token-secret-scope: ${var.github_token_secret_scope}
+              token-secret-key: ${var.github_token_secret_key}
+              run-id: "{{job.run_id}}"
+
+      environments:
+        - environment_key: python
+          spec:
+            environment_version: "3"
+            dependencies:
+              - ../dist/*.whl
