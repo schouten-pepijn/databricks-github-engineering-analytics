@@ -1,0 +1,18 @@
+resources:
+  pipelines:
+    github_lakeflow_issues:
+      name: "[TEST] GitHub Lakeflow issues"
+      # A learning comparison with the hand-written Silver. Started by hand and
+      # only meaningful on TEST, where the landed data exists.
+      catalog: ${var.catalog}
+      schema: github_analytics_s7_lakeflow
+      serverless: true
+      continuous: false
+
+      root_path: ../pipelines/lakeflow_issues
+      libraries:
+        - glob:
+            include: ../pipelines/lakeflow_issues/transformations/**
+
+      configuration:
+        source_table: ${var.catalog}.github_analytics_s6_landing.issues_autoloader
