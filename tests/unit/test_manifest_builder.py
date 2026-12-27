@@ -92,7 +92,7 @@ def test_resolve_fails_when_history_does_not_reach_cutoff(delta_table, functions
     configure_history(delta_table, functions, [])
 
     with pytest.raises(ManifestInputUnavailableError, match="no Delta commit"):
-        resolve_bronze_version(Mock(), "t.b.raw", CUTOFF)
+        _ = resolve_bronze_version(Mock(), "t.b.raw", CUTOFF)
 
 
 @patch(f"{MODULE}.resolve_bronze_version")
@@ -101,7 +101,7 @@ def test_rejects_run_that_did_not_succeed(resolve: Mock) -> None:
     manifests = Mock()
 
     with pytest.raises(ValueError, match="run-002.*not succeeded"):
-        build(runs, manifests)
+        _ = build(runs, manifests)
 
     resolve.assert_not_called()
     manifests.create.assert_not_called()
@@ -114,7 +114,7 @@ def test_rejects_run_finished_after_cutoff(resolve: Mock) -> None:
     manifests = Mock()
 
     with pytest.raises(ValueError, match="did not finish before the cutoff"):
-        build(runs, manifests)
+        _ = build(runs, manifests)
 
     resolve.assert_not_called()
     manifests.create.assert_not_called()
@@ -124,7 +124,7 @@ def test_rejects_naive_cutoff() -> None:
     manifests = Mock()
 
     with pytest.raises(ValueError, match="cutoff_at must be timezone-aware"):
-        build(Mock(), manifests, cutoff_at=datetime(2026, 10, 6, 10, 0))
+        _ = build(Mock(), manifests, cutoff_at=datetime(2026, 10, 6, 10, 0))
 
     manifests.create.assert_not_called()
 
@@ -153,7 +153,7 @@ def test_does_not_create_manifest_when_input_is_unreadable(resolve, read) -> Non
     manifests = Mock()
 
     with pytest.raises(ManifestInputUnavailableError):
-        build(runs, manifests)
+        _ = build(runs, manifests)
 
     manifests.create.assert_not_called()
 

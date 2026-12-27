@@ -622,7 +622,7 @@ def test_tracked_full_load_persists_silver_failure_and_bronze_rows(
             RuntimeError,
             match="Silver processing failed",
         ) as exc_info:
-            run_tracked_full_load(
+            _ = run_tracked_full_load(
                 spark=integration_spark,
                 catalog=catalog,
                 owner="pytest",
@@ -704,7 +704,7 @@ def test_tracked_full_load_persists_failure_without_bronze_rows(
 
     try:
         with pytest.raises(RuntimeError, match="GitHub request timed out"):
-            run_tracked_full_load(
+            _ = run_tracked_full_load(
                 spark=integration_spark,
                 catalog=catalog,
                 owner="pytest",

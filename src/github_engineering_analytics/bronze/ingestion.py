@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from itertools import batched
+from typing import final
 
 from github_engineering_analytics.api.client import GitHubClient
 from github_engineering_analytics.bronze.issues import (
@@ -23,6 +24,7 @@ class BronzeIngestionResult:
     candidate_watermark: Watermark | None = None
 
 
+@final
 class GitHubIssueBronzeIngestion:
     """Compose GitHub extraction, Bronze mapping, and append-only storage."""
 

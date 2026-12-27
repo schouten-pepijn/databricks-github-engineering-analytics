@@ -15,6 +15,6 @@ def test_transform_rejects_missing_required_bronze_columns() -> None:
     bronze.columns = ["issue_id", "raw_json"]
 
     with pytest.raises(ValueError, match="Bronze source is missing required columns"):
-        BronzeIssueToSilverLabelTransformer().transform(bronze)
+        _ = BronzeIssueToSilverLabelTransformer().transform(bronze)
 
     bronze.withColumn.assert_not_called()

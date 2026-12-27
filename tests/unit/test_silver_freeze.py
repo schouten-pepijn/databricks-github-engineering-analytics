@@ -81,7 +81,7 @@ def freeze(
 )
 def test_frozen_schema_name_rejects_unsafe_labels(label: str) -> None:
     with pytest.raises(ValueError, match="label must contain"):
-        frozen_schema_name(label)
+        _ = frozen_schema_name(label)
 
 
 def test_frozen_schema_name_always_uses_the_frozen_prefix() -> None:
@@ -95,7 +95,7 @@ def test_a_catalog_that_is_not_test_is_refused_before_spark_is_touched(
     spark = Mock()
 
     with pytest.raises(ValueError, match="only run in a"):
-        freeze(spark, catalog=catalog)
+        _ = freeze(spark, catalog=catalog)
 
     assert spark.mock_calls == []
 
@@ -104,7 +104,7 @@ def test_versions_must_name_exactly_the_four_tables() -> None:
     spark = Mock()
 
     with pytest.raises(ValueError, match="exactly these tables"):
-        freeze(spark, versions={"github_issues": 1})
+        _ = freeze(spark, versions={"github_issues": 1})
 
     assert spark.mock_calls == []
 
@@ -115,21 +115,21 @@ def test_each_version_must_be_a_non_negative_integer(bad: object) -> None:
     versions = {**VERSIONS, "github_users": bad}
 
     with pytest.raises(ValueError, match="github_users"):
-        freeze(spark, versions=versions)
+        _ = freeze(spark, versions=versions)
 
     assert spark.mock_calls == []
 
 
 def test_a_source_schema_with_a_dot_is_refused() -> None:
     with pytest.raises(ValueError, match="without dots"):
-        freeze(Mock(), source_schema="a.b")
+        _ = freeze(Mock(), source_schema="a.b")
 
 
 def test_missing_source_tables_stop_the_freeze_before_any_write() -> None:
     spark = make_spark(existing=set())
 
     with pytest.raises(ValueError, match="source tables not found"):
-        freeze(spark)
+        _ = freeze(spark)
 
     assert not any(c.args[0].startswith("CREATE") for c in spark.sql.call_args_list)
 
@@ -140,7 +140,7 @@ def test_an_existing_target_stops_the_freeze_before_any_write() -> None:
     spark = make_spark(existing=existing)
 
     with pytest.raises(ValueError, match="already exist"):
-        freeze(spark)
+        _ = freeze(spark)
 
     assert not any(c.args[0].startswith("CREATE") for c in spark.sql.call_args_list)
 
@@ -157,7 +157,7 @@ def test_an_unreadable_version_names_the_table_and_writes_nothing() -> None:
     spark.sql.side_effect = sql
 
     with pytest.raises(FrozenInputUnavailableError, match="github_labels") as info:
-        freeze(spark)
+        _ = freeze(spark)
 
     assert "version 3" in str(info.value)
     assert isinstance(info.value.__cause__, PySparkException)
@@ -175,7 +175,8 @@ def test_a_valid_freeze_copies_each_table_at_its_own_version() -> None:
     for name, version in VERSIONS.items():
         assert any(
             f"`github_analytics_s5_frozen_x`.`{name}` AS SELECT * FROM "
-            f"`demo_test`.`src`.`{name}` VERSION AS OF {version}" in s
+            + f"`demo_test`.`src`.`{name}` VERSION AS OF {version}"
+            in s
             for s in creates
         )
     assert {n: info["rows"] for n, info in written.items()} == ROWS
@@ -186,7 +187,7 @@ def test_a_row_count_mismatch_names_the_tables_to_remove() -> None:
     spark = make_spark(stored={**ROWS, "github_users": 99})
 
     with pytest.raises(RuntimeError, match="after writing 1 of 4") as info:
-        freeze(spark)
+        _ = freeze(spark)
 
     assert "github_analytics_s5_frozen_x.github_issues" in str(info.value)
     assert isinstance(info.value.__cause__, RuntimeError)

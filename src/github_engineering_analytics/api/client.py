@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from collections.abc import Iterator
 from datetime import UTC, datetime
-from typing import ClassVar
+from typing import Any, ClassVar, final, override
 
 import requests
 from tenacity import (
@@ -26,6 +26,7 @@ class GitHubRetryableError(GitHubApiError):
     """Base exception for retryable GitHub API errors."""
 
 
+@final
 class GitHubRateLimitError(GitHubRetryableError):
     """Raised when GitHub rate limiting is encountered."""
 
@@ -43,6 +44,7 @@ class GitHubServerError(GitHubRetryableError):
     """Raised for retryable GitHub 5xx responses."""
 
 
+@final
 class WaitGitHubRateLimit(wait_base):
     """Use GitHub's requested delay before falling back to local backoff.
 
@@ -55,6 +57,7 @@ class WaitGitHubRateLimit(wait_base):
         """Create the strategy with the wait policy used as a fallback."""
         self.fallback = fallback
 
+    @override
     def __call__(self, retry_state: RetryCallState) -> float:
         """Return the server delay when present, otherwise the fallback delay."""
         if retry_state.outcome is not None:
@@ -67,6 +70,7 @@ class WaitGitHubRateLimit(wait_base):
         return self.fallback(retry_state)
 
 
+@final
 class GitHubClient:
     """Retrieve GitHub repository data without exposing HTTP details to callers.
 
@@ -135,7 +139,7 @@ class GitHubClient:
         self,
         method: str,
         url: str,
-        **kwargs,
+        **kwargs: Any,
     ) -> requests.Response:
         """Execute a request with retry handling.
 
@@ -158,7 +162,7 @@ class GitHubClient:
         self,
         method: str,
         url: str,
-        **kwargs,
+        **kwargs: Any,
     ) -> requests.Response:
         """Execute exactly one HTTP request."""
         response = self.session.request(

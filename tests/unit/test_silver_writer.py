@@ -12,6 +12,9 @@ from github_engineering_analytics.silver.issues import (
 MODULE = "github_engineering_analytics.silver.issues"
 
 
+_DEFAULT_TIME = datetime(2026, 9, 20, 11, 30, tzinfo=UTC)
+
+
 @pytest.fixture(autouse=True)
 def silent_change_feed(mocker) -> Mock:
     """Keep the change-feed check out of the older ensure_table tests.
@@ -40,7 +43,7 @@ def make_writer(
 def make_issue(
     *,
     issue_id: int = 1001,
-    updated_at: datetime = datetime(2026, 9, 20, 11, 30, tzinfo=UTC),
+    updated_at: datetime = _DEFAULT_TIME,
 ) -> SilverIssue:
     """Build one valid Silver issue for writer tests."""
     return SilverIssue(
@@ -248,7 +251,7 @@ def test_upsert_rejects_non_utc_spark_session() -> None:
 def test_upsert_dataframe_rejects_missing_required_columns_before_writing(
     delta_table: Mock,
 ) -> None:
-    spark, writer = make_writer()
+    _, writer = make_writer()
     source = make_dataframe_source()
     source.columns.remove("updated_at")
 
@@ -266,7 +269,7 @@ def test_upsert_dataframe_rejects_missing_required_columns_before_writing(
 def test_upsert_dataframe_rejects_duplicate_business_keys_before_merging(
     delta_table: Mock,
 ) -> None:
-    spark, writer = make_writer()
+    _, writer = make_writer()
     source = make_dataframe_source()
     (
         source.groupBy.return_value.count.return_value.where.return_value.limit.return_value.collect.return_value
@@ -287,7 +290,7 @@ def test_upsert_dataframe_rejects_duplicate_business_keys_before_merging(
 def test_upsert_dataframe_merges_a_validated_source(
     delta_table: Mock,
 ) -> None:
-    spark, writer = make_writer()
+    _, writer = make_writer()
     source = make_dataframe_source()
     source_alias = Mock()
     source.alias.return_value = source_alias

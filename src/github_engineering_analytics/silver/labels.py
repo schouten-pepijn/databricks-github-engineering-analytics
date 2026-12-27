@@ -7,7 +7,7 @@ import string
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import ClassVar, Self
+from typing import ClassVar, Self, final
 
 from delta.tables import DeltaTable
 from pyspark.sql import DataFrame, SparkSession, functions as F
@@ -70,7 +70,7 @@ class SilverLabel:
             (repository_name, "repository_name"),
             (source_run_id, "source_run_id"),
         ):
-            if not isinstance(value, str) or not value.strip():
+            if not isinstance(value, str) or not value.strip():  # pyright: ignore[reportUnnecessaryIsInstance]
                 raise ValueError(f"{field_name} must be a non-empty string")
 
         # "type(x) is not int" instead of isinstance(): bool is a subclass of int,
@@ -91,7 +91,7 @@ class SilverLabel:
         if source_issue_id != payload_issue_id:
             raise ValueError(
                 "Bronze source_issue_id must match payload['id']: "
-                f"{source_issue_id!r} != {payload_issue_id!r}"
+                + f"{source_issue_id!r} != {payload_issue_id!r}"
             )
 
         # A missing or non-list "labels" value is invalid, but an empty list is
@@ -261,6 +261,7 @@ class SilverLabel:
         return value
 
 
+@final
 class DeltaSilverLabelWriter:
     """Create the repository-scoped Silver label table contract.
 
@@ -302,25 +303,25 @@ class DeltaSilverLabelWriter:
             operation="writing Silver labels",
         )
 
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE SCHEMA IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._schema_name)}"
+            + f"{quote_multipart_identifier(self._schema_name)}"
         )
 
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE TABLE IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._table_name)} ("
-            "repository_owner STRING NOT NULL, "
-            "repository_name STRING NOT NULL, "
-            "label_id BIGINT NOT NULL, "
-            "name STRING NOT NULL, "
-            "color STRING NOT NULL, "
-            "description STRING, "
-            "is_default BOOLEAN NOT NULL, "
-            "source_issue_id BIGINT NOT NULL, "
-            "observed_at TIMESTAMP NOT NULL, "
-            "source_run_id STRING NOT NULL"
-            ") USING DELTA"
+            + f"{quote_multipart_identifier(self._table_name)} ("
+            + "repository_owner STRING NOT NULL, "
+            + "repository_name STRING NOT NULL, "
+            + "label_id BIGINT NOT NULL, "
+            + "name STRING NOT NULL, "
+            + "color STRING NOT NULL, "
+            + "description STRING, "
+            + "is_default BOOLEAN NOT NULL, "
+            + "source_issue_id BIGINT NOT NULL, "
+            + "observed_at TIMESTAMP NOT NULL, "
+            + "source_run_id STRING NOT NULL"
+            + ") USING DELTA"
         )
 
     def upsert(self, records: Sequence[SilverLabel]) -> None:

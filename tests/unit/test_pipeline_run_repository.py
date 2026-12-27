@@ -331,7 +331,7 @@ def test_get_rejects_blank_run_id_before_reading_table() -> None:
     spark, repository = make_repository()
 
     with pytest.raises(ValueError, match="run_id must not be empty"):
-        repository.get(" ")
+        _ = repository.get(" ")
 
     spark.table.assert_not_called()
 

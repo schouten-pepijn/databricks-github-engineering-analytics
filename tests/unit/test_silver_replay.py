@@ -75,7 +75,7 @@ def test_candidate_tables_names_one_table_per_entity() -> None:
 )
 def test_candidate_tables_rejects_unsafe_execution_ids(execution_id: str) -> None:
     with pytest.raises(ValueError, match="execution_id must contain"):
-        candidate_tables(CATALOG, execution_id)
+        _ = candidate_tables(CATALOG, execution_id)
 
 
 @pytest.mark.parametrize(
@@ -84,7 +84,7 @@ def test_candidate_tables_rejects_unsafe_execution_ids(execution_id: str) -> Non
 )
 def test_candidate_tables_rejects_catalogs_that_are_not_test(catalog: str) -> None:
     with pytest.raises(ValueError, match="only run in a \\*_test catalog"):
-        candidate_tables(catalog, "run_1")
+        _ = candidate_tables(catalog, "run_1")
 
 
 # --- replay_to_tables ---------------------------------------------------------
@@ -134,7 +134,7 @@ def test_each_entity_is_written_with_mode_error_to_a_quoted_name(
         {"version": 0}
     ]
 
-    replay_to_tables(spark, make_manifest(), CATALOG, "run_1")
+    _ = replay_to_tables(spark, make_manifest(), CATALOG, "run_1")
 
     for entity, table in targets.items():
         write = candidate_of(replayed, entity).write.format.return_value
@@ -156,7 +156,7 @@ def test_an_existing_target_stops_the_replay_before_any_write(
     replay.return_value = replayed
 
     with pytest.raises(ValueError, match="already exist"):
-        replay_to_tables(spark, make_manifest(), CATALOG, "run_1")
+        _ = replay_to_tables(spark, make_manifest(), CATALOG, "run_1")
 
     spark.sql.assert_not_called()
     for entity in ROWS:
@@ -169,7 +169,7 @@ def test_an_unreadable_input_leaves_nothing_behind(read) -> None:
     read.side_effect = ManifestInputUnavailableError("version expired")
 
     with pytest.raises(ManifestInputUnavailableError):
-        replay_to_tables(spark, make_manifest(), CATALOG, "run_1")
+        _ = replay_to_tables(spark, make_manifest(), CATALOG, "run_1")
 
     spark.sql.assert_not_called()
 
@@ -207,7 +207,7 @@ def test_a_failure_halfway_names_the_tables_to_remove(
     saver("users").saveAsTable.side_effect = fail_on_users
 
     with pytest.raises(RuntimeError, match="after writing 1 of 4") as info:
-        replay_to_tables(spark, make_manifest(), CATALOG, "run_1")
+        _ = replay_to_tables(spark, make_manifest(), CATALOG, "run_1")
 
     assert targets["issues"] in str(info.value)  # written, so listed for cleanup
     assert targets["users"] not in str(info.value)  # never created
@@ -230,7 +230,7 @@ def test_bad_inputs_are_rejected_before_spark_is_touched(
     spark = Mock()
 
     with pytest.raises(ValueError, match=message):
-        run_silver_replay(
+        _ = run_silver_replay(
             spark=spark,
             catalog=catalog,
             manifest_id="manifest-001",
@@ -247,7 +247,7 @@ def test_a_manifest_from_another_catalog_is_refused(repository, replay) -> None:
     repository.return_value.get.return_value = other
 
     with pytest.raises(ValueError, match="belongs to other_test"):
-        run_silver_replay(
+        _ = run_silver_replay(
             spark=Mock(),
             catalog=CATALOG,
             manifest_id="manifest-001",

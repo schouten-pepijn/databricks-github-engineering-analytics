@@ -37,7 +37,7 @@ def finalize_success_main(
     run_id: str,
 ) -> None:
     """Run the successful finalizer after all dbt Gold work has passed."""
-    finalize_successful_run(
+    _ = finalize_successful_run(
         spark=_get_or_create_spark(),
         catalog=catalog,
         run_id=run_id,
@@ -51,7 +51,7 @@ def finalize_failure_main(
     failure_reason: str,
 ) -> None:
     """Run the failure finalizer after an upstream job task fails."""
-    finalize_failed_run(
+    _ = finalize_failed_run(
         spark=_get_or_create_spark(),
         catalog=catalog,
         run_id=run_id,

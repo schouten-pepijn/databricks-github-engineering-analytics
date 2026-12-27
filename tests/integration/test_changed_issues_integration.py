@@ -20,7 +20,7 @@ from pyspark.sql.types import (
 from github_engineering_analytics.silver.changed_issues import (
     ISSUE_LABEL_ROW_KEY,
     KEY_COLUMNS,
-    _real_changes,  # pyright: ignore[reportPrivateUsage]
+    _real_changes,
 )
 
 pytestmark = pytest.mark.integration

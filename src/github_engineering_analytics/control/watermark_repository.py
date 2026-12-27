@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import ClassVar
+from typing import ClassVar, final
 
 import pyspark.sql.functions as F
 from delta.tables import DeltaTable
@@ -24,6 +24,7 @@ from github_engineering_analytics.common.delta_contracts import (
 from github_engineering_analytics.control.watermark import Watermark
 
 
+@final
 class DeltaWatermarkRepository:
     """Persist the latest successful incremental position in a Delta table.
 
@@ -61,22 +62,22 @@ class DeltaWatermarkRepository:
             operation="reading or writing watermarks",
         )
 
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE SCHEMA IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._schema_name)}"
+            + f"{quote_multipart_identifier(self._schema_name)}"
         )
 
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE TABLE IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._table_name)} ("
-            "source_name STRING NOT NULL, "
-            "entity_name STRING NOT NULL, "
-            "watermark_column STRING NOT NULL, "
-            "watermark_value TIMESTAMP NOT NULL, "
-            "overlap_seconds BIGINT NOT NULL, "
-            "last_successful_run_id STRING NOT NULL, "
-            "updated_at TIMESTAMP NOT NULL"
-            ") USING DELTA"
+            + f"{quote_multipart_identifier(self._table_name)} ("
+            + "source_name STRING NOT NULL, "
+            + "entity_name STRING NOT NULL, "
+            + "watermark_column STRING NOT NULL, "
+            + "watermark_value TIMESTAMP NOT NULL, "
+            + "overlap_seconds BIGINT NOT NULL, "
+            + "last_successful_run_id STRING NOT NULL, "
+            + "updated_at TIMESTAMP NOT NULL"
+            + ") USING DELTA"
         )
 
     def get(
@@ -115,8 +116,8 @@ class DeltaWatermarkRepository:
         if len(rows) > 1:
             raise RuntimeError(
                 "Watermark table violates its logical key for "
-                f"source_name={source_name!r}, "
-                f"entity_name={entity_name!r}."
+                + f"source_name={source_name!r}, "
+                + f"entity_name={entity_name!r}."
             )
 
         watermark_value = rows[0]["watermark_value"]

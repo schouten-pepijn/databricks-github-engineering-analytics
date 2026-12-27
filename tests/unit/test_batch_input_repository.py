@@ -65,7 +65,7 @@ def test_an_unknown_run_is_an_error() -> None:
     rows(spark).return_value = []
 
     with pytest.raises(LookupError, match="run_9"):
-        DeltaBatchInputRepository(spark, CONFIG).get("run_9")
+        _ = DeltaBatchInputRepository(spark, CONFIG).get("run_9")
 
 
 @pytest.mark.parametrize(

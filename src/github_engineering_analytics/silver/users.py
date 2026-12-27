@@ -6,7 +6,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import ClassVar, Self
+from typing import ClassVar, Self, final
 
 from delta.tables import DeltaTable
 from pyspark.sql import DataFrame, SparkSession, Window, functions as F
@@ -59,7 +59,7 @@ class SilverUser:
         if type(source_issue_id) is not int or source_issue_id <= 0:
             raise ValueError("source_issue_id must be a positive integer")
 
-        if not isinstance(source_run_id, str) or not source_run_id.strip():
+        if not isinstance(source_run_id, str) or not source_run_id.strip():  # pyright: ignore[reportUnnecessaryIsInstance]
             raise ValueError("source_run_id must be a non-empty string")
 
         if source_updated_at.tzinfo is None or source_updated_at.utcoffset() is None:
@@ -77,7 +77,7 @@ class SilverUser:
         if source_issue_id != payload_issue_id:
             raise ValueError(
                 "Bronze source_issue_id must match payload['id']: "
-                f"{source_issue_id!r} != {payload_issue_id!r}"
+                + f"{source_issue_id!r} != {payload_issue_id!r}"
             )
 
         user_payload = payload.get("user")
@@ -149,6 +149,7 @@ class SilverUser:
         return value
 
 
+@final
 class DeltaSilverUserWriter:
     """Persist the latest observed GitHub User state at Silver grain.
 
@@ -185,20 +186,20 @@ class DeltaSilverUserWriter:
             operation="writing Silver users",
         )
 
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE SCHEMA IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._schema_name)}"
+            + f"{quote_multipart_identifier(self._schema_name)}"
         )
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE TABLE IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._table_name)} ("
-            "user_id BIGINT NOT NULL, "
-            "login STRING NOT NULL, "
-            "user_type STRING NOT NULL, "
-            "source_issue_id BIGINT NOT NULL, "
-            "observed_at TIMESTAMP NOT NULL, "
-            "source_run_id STRING NOT NULL"
-            ") USING DELTA"
+            + f"{quote_multipart_identifier(self._table_name)} ("
+            + "user_id BIGINT NOT NULL, "
+            + "login STRING NOT NULL, "
+            + "user_type STRING NOT NULL, "
+            + "source_issue_id BIGINT NOT NULL, "
+            + "observed_at TIMESTAMP NOT NULL, "
+            + "source_run_id STRING NOT NULL"
+            + ") USING DELTA"
         )
 
     def upsert(

@@ -54,12 +54,14 @@ def test_every_written_schema_is_a_scratch_schema() -> None:
 @pytest.mark.parametrize("run_id", ["", "abc", "12; DROP", "1" * 21, " 1"])
 def test_a_bad_run_id_is_refused(run_id: str) -> None:
     with pytest.raises(ValueError, match="run_id"):
-        IncrementalBatchConfig(catalog=CATALOG, run_id=run_id)
+        _ = IncrementalBatchConfig(catalog=CATALOG, run_id=run_id)
 
 
 def test_a_non_test_catalog_is_refused() -> None:
     with pytest.raises(ValueError):
-        IncrementalBatchConfig(catalog="github_engineering_analytics_prod", run_id="1")
+        _ = IncrementalBatchConfig(
+            catalog="github_engineering_analytics_prod", run_id="1"
+        )
 
 
 def _constants(script: str) -> dict[str, str]:

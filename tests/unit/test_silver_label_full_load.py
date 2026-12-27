@@ -1,5 +1,6 @@
 """Unit tests for the Bronze-to-Silver GitHub labels orchestration boundary."""
 
+from typing import override
 from unittest.mock import Mock
 
 import pytest
@@ -13,6 +14,7 @@ from github_engineering_analytics.silver.labels_full_load import (
 class _RunIdColumn:
     """Minimal Column fake for asserting the orchestration filter boundary."""
 
+    @override
     def __eq__(self, other: object) -> bool:
         """Model the expected equality expression for this one test run ID."""
         return other == "run-123"
@@ -48,7 +50,7 @@ def test_run_bronze_to_silver_labels_processes_all_bronze_history_when_unscoped(
 
     transformer_constructor = mocker.patch(
         "github_engineering_analytics.silver.labels_full_load."
-        "BronzeIssueToSilverLabelTransformer",
+        + "BronzeIssueToSilverLabelTransformer",
         return_value=transformer,
     )
     writer_constructor = mocker.patch(
@@ -95,7 +97,7 @@ def test_run_bronze_to_silver_labels_filters_on_the_bronze_run_id(
 
     mocker.patch(
         "github_engineering_analytics.silver.labels_full_load."
-        "BronzeIssueToSilverLabelTransformer",
+        + "BronzeIssueToSilverLabelTransformer",
         return_value=transformer,
     )
     mocker.patch(

@@ -163,7 +163,7 @@ def test_finalize_failed_run_rejects_blank_failure_reason(mocker) -> None:
     pipeline_runs, _ = configure_repositories(mocker, make_running_run())
 
     with pytest.raises(ValueError, match="failure_reason must not be empty"):
-        finalize_failed_run(
+        _ = finalize_failed_run(
             spark=Mock(),
             catalog="test_catalog",
             run_id="job-run-123",
@@ -185,7 +185,7 @@ def test_finalize_successful_run_rejects_a_failed_run(mocker) -> None:
         ValueError,
         match="Cannot finalize failed pipeline run",
     ):
-        finalize_successful_run(
+        _ = finalize_successful_run(
             spark=Mock(),
             catalog="test_catalog",
             run_id=failed_run.run_id,

@@ -50,9 +50,9 @@ def test_reads_pinned_version_and_returns_selected_rows(functions: Mock) -> None
 @patch("github_engineering_analytics.bronze.manifest_input.F")
 def test_filters_run_ids_with_a_list(functions: Mock) -> None:
     spark = Mock()
-    configure_found_runs(spark, ["run-001", "run-002"])
+    _ = configure_found_runs(spark, ["run-001", "run-002"])
 
-    read_manifest_input(spark, make_manifest())
+    _ = read_manifest_input(spark, make_manifest())
 
     # Column.isin() unpacks a list or set only; a tuple would be one value.
     functions.col.return_value.isin.assert_called_once_with(["run-001", "run-002"])
@@ -61,10 +61,10 @@ def test_filters_run_ids_with_a_list(functions: Mock) -> None:
 @patch("github_engineering_analytics.bronze.manifest_input.F")
 def test_fails_when_a_selected_run_has_no_rows(functions: Mock) -> None:
     spark = Mock()
-    configure_found_runs(spark, ["run-001"])
+    _ = configure_found_runs(spark, ["run-001"])
 
     with pytest.raises(ManifestInputUnavailableError, match="run-002"):
-        read_manifest_input(spark, make_manifest())
+        _ = read_manifest_input(spark, make_manifest())
 
 
 @patch("github_engineering_analytics.bronze.manifest_input.F")
@@ -76,6 +76,6 @@ def test_wraps_spark_errors_for_an_unavailable_version(functions: Mock) -> None:
     )
 
     with pytest.raises(ManifestInputUnavailableError, match="version 42") as info:
-        read_manifest_input(spark, make_manifest())
+        _ = read_manifest_input(spark, make_manifest())
 
     assert isinstance(info.value.__cause__, PySparkException)

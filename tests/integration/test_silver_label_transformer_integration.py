@@ -154,7 +154,7 @@ def test_transform_rejects_an_invalid_nested_label(
         ValueError,
         match="cannot form valid Silver labels",
     ):
-        BronzeIssueToSilverLabelTransformer().transform(bronze)
+        _ = BronzeIssueToSilverLabelTransformer().transform(bronze)
 
 
 @pytest.mark.parametrize(
@@ -179,7 +179,7 @@ def test_transform_rejects_malformed_or_missing_label_arrays(
         ValueError,
         match="cannot form valid Silver labels",
     ):
-        BronzeIssueToSilverLabelTransformer().transform(bronze)
+        _ = BronzeIssueToSilverLabelTransformer().transform(bronze)
 
 
 def test_transform_rejects_a_mismatched_parent_issue_id(
@@ -202,7 +202,7 @@ def test_transform_rejects_a_mismatched_parent_issue_id(
         ValueError,
         match="cannot form valid Silver labels",
     ):
-        BronzeIssueToSilverLabelTransformer().transform(bronze)
+        _ = BronzeIssueToSilverLabelTransformer().transform(bronze)
 
 
 def test_transform_rejects_duplicate_label_ids_in_one_issue(
@@ -228,7 +228,7 @@ def test_transform_rejects_duplicate_label_ids_in_one_issue(
         ValueError,
         match="cannot form valid Silver labels",
     ):
-        BronzeIssueToSilverLabelTransformer().transform(bronze)
+        _ = BronzeIssueToSilverLabelTransformer().transform(bronze)
 
 
 def test_transform_returns_no_rows_for_an_empty_label_array(

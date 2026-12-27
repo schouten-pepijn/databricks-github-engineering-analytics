@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from typing import ClassVar
+from typing import ClassVar, final
 
 import pyspark.sql.functions as F
 from delta.tables import DeltaTable
@@ -28,6 +28,7 @@ from github_engineering_analytics.control.pipeline_run import (
 from github_engineering_analytics.control.watermark import Watermark
 
 
+@final
 class DeltaPipelineRunRepository:
     """Create and later persist one Delta row per pipeline run.
 
@@ -89,26 +90,26 @@ class DeltaPipelineRunRepository:
             operation="reading or writing pipeline runs",
         )
 
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE SCHEMA IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._schema_name)}"
+            + f"{quote_multipart_identifier(self._schema_name)}"
         )
 
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE TABLE IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._table_name)} ("
-            "run_id STRING NOT NULL, "
-            "source_name STRING NOT NULL, "
-            "entity_name STRING NOT NULL, "
-            "status STRING NOT NULL, "
-            "started_at TIMESTAMP NOT NULL, "
-            "finished_at TIMESTAMP, "
-            "watermark_before_value TIMESTAMP, "
-            "watermark_before_overlap_seconds BIGINT, "
-            "candidate_watermark_value TIMESTAMP, "
-            "candidate_watermark_overlap_seconds BIGINT, "
-            "error_message STRING"
-            ") USING DELTA"
+            + f"{quote_multipart_identifier(self._table_name)} ("
+            + "run_id STRING NOT NULL, "
+            + "source_name STRING NOT NULL, "
+            + "entity_name STRING NOT NULL, "
+            + "status STRING NOT NULL, "
+            + "started_at TIMESTAMP NOT NULL, "
+            + "finished_at TIMESTAMP, "
+            + "watermark_before_value TIMESTAMP, "
+            + "watermark_before_overlap_seconds BIGINT, "
+            + "candidate_watermark_value TIMESTAMP, "
+            + "candidate_watermark_overlap_seconds BIGINT, "
+            + "error_message STRING"
+            + ") USING DELTA"
         )
 
     def record_started(self, run: PipelineRun) -> None:

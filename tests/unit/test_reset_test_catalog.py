@@ -46,17 +46,17 @@ def test_reset_catalog_truncates_only_existing_known_tables() -> None:
     assert spark.sql.call_args_list == [
         call(
             "TRUNCATE TABLE "
-            "`test_catalog`.`github_analytics_bronze`.`github_issues_raw`"
+            + "`test_catalog`.`github_analytics_bronze`.`github_issues_raw`"
         ),
         call("TRUNCATE TABLE `test_catalog`.`github_analytics_silver`.`github_users`"),
         call("TRUNCATE TABLE `test_catalog`.`github_analytics_silver`.`github_labels`"),
         call(
             "TRUNCATE TABLE "
-            "`test_catalog`.`github_analytics_silver`.`github_issue_labels`"
+            + "`test_catalog`.`github_analytics_silver`.`github_issue_labels`"
         ),
         call(
             "TRUNCATE TABLE "
-            "`test_catalog`.`github_analytics_control`.`ingestion_watermark`"
+            + "`test_catalog`.`github_analytics_control`.`ingestion_watermark`"
         ),
     ]
 
@@ -90,7 +90,7 @@ def test_require_confirmed_catalog_rejects_unsafe_environment(
     message: str,
 ) -> None:
     with pytest.raises(ValueError, match=message):
-        _require_confirmed_catalog(
+        _ = _require_confirmed_catalog(
             environment,
             catalog_environment_variable="DATABRICKS_TEST_CATALOG",
             confirmation_environment_variable="CONFIRM_TEST_CATALOG_RESET",
@@ -259,7 +259,7 @@ def test_include_all_also_truncates_gold_and_replay_manifests() -> None:
     ) in (spark.sql.call_args_list)
     assert call(
         "TRUNCATE TABLE `test_catalog`.`github_analytics_snapshot`"
-        ".`fact_issue_daily_snapshot`"
+        + ".`fact_issue_daily_snapshot`"
     ) in (spark.sql.call_args_list)
 
 

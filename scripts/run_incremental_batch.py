@@ -16,6 +16,7 @@ from collections.abc import Mapping
 from datetime import UTC, datetime
 
 from databricks.connect import DatabricksSession
+from pyspark.sql import SparkSession
 
 from github_engineering_analytics.common.config import PipelineConfig
 from github_engineering_analytics.control.cdf_consumer_position_repository import (
@@ -44,7 +45,7 @@ ISSUES = f"{CATALOG}.{SOURCE_SCHEMA}.github_issues"
 ISSUE_LABELS = f"{CATALOG}.{SOURCE_SCHEMA}.github_issue_labels"
 
 
-def latest_version(spark, table: str) -> int:
+def latest_version(spark: SparkSession, table: str) -> int:
     """Return the newest Delta version of a table."""
     row = spark.sql(f"DESCRIBE HISTORY {table}").agg({"version": "max"}).collect()[0]
     return int(row[0])
@@ -52,15 +53,15 @@ def latest_version(spark, table: str) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--baseline-issues", type=int)
-    parser.add_argument("--baseline-labels", type=int)
-    parser.add_argument(
+    _ = parser.add_argument("--baseline-issues", type=int)
+    _ = parser.add_argument("--baseline-labels", type=int)
+    _ = parser.add_argument(
         "--run-id", default=datetime.now(UTC).strftime("b_%Y%m%d%H%M%S")
     )
-    parser.add_argument("--fail-after-write", action="store_true")
+    _ = parser.add_argument("--fail-after-write", action="store_true")
     args = parser.parse_args()
 
-    require_test_catalog(CATALOG)
+    _ = require_test_catalog(CATALOG)
     spark = (
         DatabricksSession.builder.profile("databricks-dev").serverless().getOrCreate()
     )
@@ -98,7 +99,7 @@ def main() -> None:
             f"gold_output_schema: {CANDIDATE_SCHEMA}, "
             f"workset_schema: {WORKSET_SCHEMA}}}"
         )
-        subprocess.run(
+        _ = subprocess.run(
             [
                 "uv",
                 "run",
@@ -117,7 +118,7 @@ def main() -> None:
         )
 
     def compare() -> None:
-        subprocess.run(
+        _ = subprocess.run(
             [sys.executable, "scripts/compare_gold_candidate.py"], check=True
         )
 

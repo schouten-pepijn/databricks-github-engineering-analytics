@@ -59,7 +59,7 @@ def test_run_tracked_full_load_records_silver_failure_and_reraises(
     )
 
     with pytest.raises(RuntimeError, match="Silver merge failed") as exc_info:
-        run_tracked_full_load(
+        _ = run_tracked_full_load(
             spark=spark,
             catalog="test_catalog",
             owner="psf",
@@ -245,7 +245,7 @@ def test_run_tracked_full_load_records_users_silver_failure_and_reraises(
     )
 
     with pytest.raises(RuntimeError, match="Users Silver merge failed") as exc_info:
-        run_tracked_full_load(
+        _ = run_tracked_full_load(
             spark=spark,
             catalog="test_catalog",
             owner="psf",
@@ -305,7 +305,7 @@ def test_run_tracked_full_load_records_labels_silver_failure_and_reraises(
     )
 
     with pytest.raises(RuntimeError, match="Labels Silver merge failed") as exc_info:
-        run_tracked_full_load(
+        _ = run_tracked_full_load(
             spark=spark,
             catalog="test_catalog",
             owner="psf",
@@ -375,7 +375,7 @@ def test_run_tracked_full_load_records_issue_labels_silver_failure_and_reraises(
     with pytest.raises(
         RuntimeError, match="Issue-Label Silver merge failed"
     ) as exc_info:
-        run_tracked_full_load(
+        _ = run_tracked_full_load(
             spark=spark,
             catalog="test_catalog",
             owner="psf",
@@ -429,7 +429,7 @@ def test_run_tracked_full_load_records_failure_and_reraises(
     )
 
     with pytest.raises(RuntimeError, match="GitHub request timed out") as exc_info:
-        run_tracked_full_load(
+        _ = run_tracked_full_load(
             spark=spark,
             catalog="test_catalog",
             owner="psf",
@@ -482,7 +482,7 @@ def test_run_tracked_full_load_records_no_candidate_for_empty_extraction(
         "github_engineering_analytics.orchestration.tracked_load.run_bronze_to_silver_issue_labels",
     )
 
-    run_tracked_full_load(
+    _ = run_tracked_full_load(
         spark=spark,
         catalog="test_catalog",
         owner="psf",
@@ -556,7 +556,7 @@ def test_run_tracked_full_load_uses_incremental_load_when_watermark_exists(
         "github_engineering_analytics.orchestration.tracked_load.run_bronze_to_silver_issue_labels",
     )
 
-    run_tracked_full_load(
+    _ = run_tracked_full_load(
         spark=spark,
         catalog="test_catalog",
         owner="psf",

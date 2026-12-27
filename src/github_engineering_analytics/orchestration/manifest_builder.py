@@ -150,7 +150,7 @@ def build_replay_manifest(
     # 4. Prove the input can still be read (the version may be vacuumed, or a
     #    run may have no rows), then 5. store the manifest. This is the only
     #    write in the whole function.
-    read_manifest_input(spark, manifest)
+    _ = read_manifest_input(spark, manifest)
     manifests.create(manifest)
 
     return manifest

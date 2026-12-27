@@ -41,7 +41,7 @@ def test_a_catalog_that_is_not_test_is_refused_before_anything_is_touched(
     spark, keys = Mock(), make_keys()
 
     with pytest.raises(ValueError, match="only run in a"):
-        write(spark, keys, catalog=catalog)
+        _ = write(spark, keys, catalog=catalog)
 
     assert spark.mock_calls == []
     keys.select.assert_not_called()
@@ -66,7 +66,7 @@ def test_only_scratch_schemas_with_the_fixed_prefix_are_accepted(
     spark, keys = Mock(), make_keys()
 
     with pytest.raises(ValueError, match="github_analytics_s5_"):
-        write(spark, keys, schema=schema)
+        _ = write(spark, keys, schema=schema)
 
     assert spark.mock_calls == []
 
@@ -76,7 +76,7 @@ def test_missing_key_columns_are_named_and_nothing_is_written() -> None:
     keys.columns = ["repository_owner", "issue_id"]
 
     with pytest.raises(ValueError, match="repository_name"):
-        write(spark, keys)
+        _ = write(spark, keys)
 
     assert spark.mock_calls == []
 
@@ -84,7 +84,7 @@ def test_missing_key_columns_are_named_and_nothing_is_written() -> None:
 def test_only_the_key_columns_are_kept_and_each_key_once() -> None:
     keys = make_keys()
 
-    write(make_spark(), keys)
+    _ = write(make_spark(), keys)
 
     keys.select.assert_called_once_with(*KEY_COLUMNS)
     keys.select.return_value.distinct.assert_called_once_with()
@@ -94,7 +94,7 @@ def test_the_table_is_replaced_not_appended() -> None:
     keys = make_keys()
     writer = keys.select.return_value.distinct.return_value.write
 
-    write(make_spark(), keys)
+    _ = write(make_spark(), keys)
 
     writer.format.assert_called_once_with("delta")
     writer.format.return_value.mode.assert_called_once_with("overwrite")
@@ -113,7 +113,7 @@ def test_the_schema_is_created_before_the_table_is_written() -> None:
         order.append("table")
     )
 
-    write(spark, keys)
+    _ = write(spark, keys)
 
     assert order == ["schema", "table"]
     assert spark.sql.call_args.args[0] == (
@@ -127,6 +127,6 @@ def test_the_row_count_is_returned() -> None:
 
 def test_a_row_count_mismatch_is_an_error_naming_the_table() -> None:
     with pytest.raises(RuntimeError, match="expected 4 rows, found 3") as info:
-        write(make_spark(stored_rows=3), make_keys(rows=4))
+        _ = write(make_spark(stored_rows=3), make_keys(rows=4))
 
     assert TABLE in str(info.value)

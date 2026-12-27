@@ -87,7 +87,7 @@ def test_a_mismatch_commits_and_drops_nothing(
     fakes = Fakes(monkeypatch, CandidateMismatchError("different"))
 
     with pytest.raises(CandidateMismatchError):
-        fakes.run()
+        _ = fakes.run()
 
     assert fakes.calls == ["compare"]
 

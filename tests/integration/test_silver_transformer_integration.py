@@ -70,7 +70,7 @@ def test_manifest_input_flows_into_issue_silver_contract(
     catalog = os.environ["DATABRICKS_TEST_CATALOG"]
     bronze_table = f"{catalog}.github_analytics_bronze.pytest_replay_{uuid4().hex}"
     bronze_schema = quote_multipart_identifier(f"{catalog}.github_analytics_bronze")
-    integration_spark.sql(f"CREATE SCHEMA IF NOT EXISTS {bronze_schema}")
+    _ = integration_spark.sql(f"CREATE SCHEMA IF NOT EXISTS {bronze_schema}")
 
     bronze = integration_spark.createDataFrame(
         [
@@ -123,7 +123,7 @@ def test_manifest_input_flows_into_issue_silver_contract(
         )
         assert row.source_run_id == "fixture-run-1"
     finally:
-        integration_spark.sql(
+        _ = integration_spark.sql(
             f"DROP TABLE IF EXISTS {quote_multipart_identifier(bronze_table)}"
         )
 
@@ -248,7 +248,7 @@ def test_transform_rejects_invalid_source_timestamps(
         ValueError,
         match="cannot form valid Silver issues",
     ):
-        BronzeIssueToSilverTransformer().transform(bronze)
+        _ = BronzeIssueToSilverTransformer().transform(bronze)
 
 
 def test_transform_rejects_an_issue_without_a_valid_author(
@@ -274,4 +274,4 @@ def test_transform_rejects_an_issue_without_a_valid_author(
     )
 
     with pytest.raises(ValueError, match="cannot form valid Silver issues"):
-        BronzeIssueToSilverTransformer().transform(bronze)
+        _ = BronzeIssueToSilverTransformer().transform(bronze)

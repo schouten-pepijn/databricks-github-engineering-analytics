@@ -135,4 +135,4 @@ def test_transform_rejects_an_invalid_nested_user(
         ValueError,
         match="cannot form valid Silver users",
     ):
-        BronzeIssueToSilverUserTransformer().transform(bronze)
+        _ = BronzeIssueToSilverUserTransformer().transform(bronze)

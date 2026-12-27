@@ -23,7 +23,7 @@ def test_a_non_test_catalog_is_refused_before_any_read() -> None:
     spark = Mock()
 
     with pytest.raises(ValueError):
-        module.ingest_landing(spark, catalog="github_engineering_analytics_prod")
+        _ = module.ingest_landing(spark, catalog="github_engineering_analytics_prod")
     spark.readStream.format.assert_not_called()
 
 
@@ -84,4 +84,4 @@ def test_another_checkpoint_name_changes_only_the_checkpoint() -> None:
 @pytest.mark.parametrize("name", ["", "../schema", "A", "x" * 41])
 def test_a_bad_checkpoint_name_is_refused(name: str) -> None:
     with pytest.raises(ValueError, match="checkpoint_name"):
-        module.paths_for(CATALOG, name)
+        _ = module.paths_for(CATALOG, name)

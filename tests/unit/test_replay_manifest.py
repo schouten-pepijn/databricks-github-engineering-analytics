@@ -41,7 +41,7 @@ def test_manifest_rejects_invalid_run_ids(
     error: str,
 ) -> None:
     with pytest.raises(ValueError, match=error):
-        ReplayManifest(
+        _ = ReplayManifest(
             manifest_id="manifest-20261006-001",
             repository_owner="psf",
             repository_name="requests",
@@ -56,7 +56,7 @@ def test_manifest_rejects_invalid_run_ids(
 
 def test_manifest_rejects_naive_cutoff() -> None:
     with pytest.raises(ValueError, match="cutoff_at must be timezone-aware"):
-        ReplayManifest(
+        _ = ReplayManifest(
             manifest_id="manifest-20261006-001",
             repository_owner="psf",
             repository_name="requests",

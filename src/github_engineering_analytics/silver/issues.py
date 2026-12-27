@@ -6,7 +6,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import ClassVar, Self
+from typing import ClassVar, Self, final
 
 import pyspark.sql.functions as F
 from delta.tables import DeltaTable
@@ -74,7 +74,7 @@ class SilverIssue:
             (repository_name, "repository_name"),
             (source_run_id, "source_run_id"),
         ):
-            if not isinstance(value, str) or not value.strip():
+            if not isinstance(value, str) or not value.strip():  # pyright: ignore[reportUnnecessaryIsInstance]
                 raise ValueError(f"{field_name} must be a non-empty string")
 
         payload = cls._parse_payload(raw_json)
@@ -85,7 +85,7 @@ class SilverIssue:
         if issue_id != payload_issue_id:
             raise ValueError(
                 "Bronze issue_id must match payload['id']: "
-                f"{issue_id!r} != {payload_issue_id!r}"
+                + f"{issue_id!r} != {payload_issue_id!r}"
             )
 
         author_payload = payload.get("user")
@@ -204,6 +204,7 @@ class SilverIssue:
         return parsed.astimezone(UTC)
 
 
+@final
 class DeltaSilverIssueWriter:
     """Persist the latest valid GitHub issue state at Silver grain.
 
@@ -253,37 +254,37 @@ class DeltaSilverIssueWriter:
             operation="writing Silver issues",
         )
 
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE SCHEMA IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._schema_name)}"
+            + f"{quote_multipart_identifier(self._schema_name)}"
         )
 
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE TABLE IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._table_name)} ("
-            "repository_owner STRING NOT NULL, "
-            "repository_name STRING NOT NULL, "
-            "issue_id BIGINT NOT NULL, "
-            "issue_number BIGINT NOT NULL, "
-            "title STRING NOT NULL, "
-            "state STRING NOT NULL, "
-            "is_pull_request BOOLEAN NOT NULL, "
-            "author_user_id BIGINT NOT NULL, "
-            "created_at TIMESTAMP NOT NULL, "
-            "updated_at TIMESTAMP NOT NULL, "
-            "closed_at TIMESTAMP, "
-            "source_run_id STRING NOT NULL"
-            ") USING DELTA"
+            + f"{quote_multipart_identifier(self._table_name)} ("
+            + "repository_owner STRING NOT NULL, "
+            + "repository_name STRING NOT NULL, "
+            + "issue_id BIGINT NOT NULL, "
+            + "issue_number BIGINT NOT NULL, "
+            + "title STRING NOT NULL, "
+            + "state STRING NOT NULL, "
+            + "is_pull_request BOOLEAN NOT NULL, "
+            + "author_user_id BIGINT NOT NULL, "
+            + "created_at TIMESTAMP NOT NULL, "
+            + "updated_at TIMESTAMP NOT NULL, "
+            + "closed_at TIMESTAMP, "
+            + "source_run_id STRING NOT NULL"
+            + ") USING DELTA"
         )
 
         # CREATE TABLE IF NOT EXISTS leaves an older table exactly as it was, so
         # a column introduced by a newer contract has to be added by hand.
         existing_columns = set(self._spark.table(self._table_name).columns)
         if "author_user_id" not in existing_columns:
-            self._spark.sql(
+            _ = self._spark.sql(
                 "ALTER TABLE "
-                f"{quote_multipart_identifier(self._table_name)} "
-                "ADD COLUMNS (author_user_id BIGINT)"
+                + f"{quote_multipart_identifier(self._table_name)} "
+                + "ADD COLUMNS (author_user_id BIGINT)"
             )
 
         # Switch the change feed on after the table exists and before any data

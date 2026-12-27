@@ -175,7 +175,7 @@ def test_full_load_rejects_non_positive_batch_size_before_side_effects() -> None
     ingestion = GitHubIssueBronzeIngestion(client=client, writer=writer)
 
     with pytest.raises(ValueError, match="batch_size must be positive"):
-        ingestion.full_load(
+        _ = ingestion.full_load(
             owner="delta-io",
             repository="delta",
             run_id="run-123",
@@ -194,7 +194,7 @@ def test_full_load_propagates_client_failure() -> None:
     ingestion = GitHubIssueBronzeIngestion(client=client, writer=writer)
 
     with pytest.raises(RuntimeError, match="GitHub is unavailable"):
-        ingestion.full_load(
+        _ = ingestion.full_load(
             owner="delta-io",
             repository="delta",
             run_id="run-123",
@@ -215,7 +215,7 @@ def test_full_load_propagates_writer_failure() -> None:
     ingestion = GitHubIssueBronzeIngestion(client=client, writer=writer)
 
     with pytest.raises(RuntimeError, match="Delta write failed"):
-        ingestion.full_load(
+        _ = ingestion.full_load(
             owner="delta-io",
             repository="delta",
             run_id="run-123",

@@ -53,8 +53,8 @@ def require_test_catalog(catalog: str) -> str:
 
 def candidate_tables(catalog: str, execution_id: str) -> dict[str, str]:
     """Return the four candidate table names of one replay execution."""
-    require_test_catalog(catalog)
-    validate_execution_id(execution_id)
+    _ = require_test_catalog(catalog)
+    _ = validate_execution_id(execution_id)
     return {
         entity: f"{catalog}.{REPLAY_SCHEMA}.s2_replay_{entity}_{execution_id}"
         for entity in ENTITIES
@@ -108,9 +108,9 @@ def replay_to_tables(
 
     # 3. Write. mode("error") refuses to overwrite, and Databricks Connect only
     #    knows the mode names append, overwrite, error and ignore.
-    spark.sql(
+    _ = spark.sql(
         "CREATE SCHEMA IF NOT EXISTS "
-        f"{quote_multipart_identifier(f'{catalog}.{REPLAY_SCHEMA}')}"
+        + f"{quote_multipart_identifier(f'{catalog}.{REPLAY_SCHEMA}')}"
     )
     written: dict[str, dict[str, int | str]] = {}
     try:
@@ -123,7 +123,7 @@ def replay_to_tables(
             if stored_rows != expected_rows[entity]:
                 raise RuntimeError(
                     f"{target}: expected {expected_rows[entity]} rows, "
-                    f"found {stored_rows}"
+                    + f"found {stored_rows}"
                 )
             version = DeltaTable.forName(spark, target).history(1).collect()[0]
             written[entity] = {
@@ -135,7 +135,7 @@ def replay_to_tables(
         leftover = existing_tables(spark, targets)
         raise RuntimeError(
             f"replay failed after writing {len(written)} of {len(ENTITIES)} "
-            f"tables; remove these by exact name: {leftover}"
+            + f"tables; remove these by exact name: {leftover}"
         ) from e
     return written
 
@@ -152,8 +152,8 @@ def run_silver_replay(
     The cheap checks on the two caller-supplied values run before Spark is
     touched at all, so a typo costs nothing.
     """
-    require_test_catalog(catalog)
-    validate_execution_id(execution_id)
+    _ = require_test_catalog(catalog)
+    _ = validate_execution_id(execution_id)
 
     config = PipelineConfig(catalog=catalog)
     manifest = DeltaReplayManifestRepository(spark, config).get(manifest_id)
@@ -163,7 +163,7 @@ def run_silver_replay(
     if manifest.bronze_table != config.bronze_issues_table:
         raise ValueError(
             f"manifest {manifest_id!r} belongs to {manifest.bronze_table}, "
-            f"not to {config.bronze_issues_table}"
+            + f"not to {config.bronze_issues_table}"
         )
 
     log = logger.bind(manifest_id=manifest_id, execution_id=execution_id)

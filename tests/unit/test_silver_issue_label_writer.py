@@ -205,9 +205,9 @@ def test_merge_reconciliation_source_uses_the_relationship_business_key(mocker) 
     target_alias.merge.assert_called_once_with(
         source_alias,
         "target.repository_owner = source.repository_owner "
-        "AND target.repository_name = source.repository_name "
-        "AND target.issue_id = source.issue_id "
-        "AND target.label_id = source.label_id",
+        + "AND target.repository_name = source.repository_name "
+        + "AND target.issue_id = source.issue_id "
+        + "AND target.label_id = source.label_id",
     )
     assert merge_builder.whenMatchedDelete.call_args.kwargs["condition"] == (
         "source._operation = 'delete'"

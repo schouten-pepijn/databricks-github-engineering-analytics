@@ -9,6 +9,8 @@ from github_engineering_analytics.silver.users import (
     SilverUser,
 )
 
+_DEFAULT_TIME = datetime(2026, 9, 20, 11, 30, tzinfo=UTC)
+
 
 def make_writer(
     session_timezone: str = "UTC",
@@ -28,7 +30,7 @@ def make_writer(
 def make_user(
     *,
     user_id: int = 2001,
-    observed_at: datetime = datetime(2026, 9, 20, 11, 30, tzinfo=UTC),
+    observed_at: datetime = _DEFAULT_TIME,
 ) -> SilverUser:
     """Build one valid Silver user for writer tests."""
     return SilverUser(
@@ -178,7 +180,7 @@ def test_upsert_rejects_non_utc_spark_session() -> None:
 def test_upsert_dataframe_rejects_missing_required_columns_before_writing(
     delta_table: Mock,
 ) -> None:
-    spark, writer = make_writer()
+    _, writer = make_writer()
     source = make_dataframe_source()
     source.columns.remove("observed_at")
 
@@ -196,7 +198,7 @@ def test_upsert_dataframe_rejects_missing_required_columns_before_writing(
 def test_upsert_dataframe_rejects_duplicate_user_ids_before_merging(
     delta_table: Mock,
 ) -> None:
-    spark, writer = make_writer()
+    _, writer = make_writer()
     source = make_dataframe_source()
     (
         source.groupBy.return_value.count.return_value.where.return_value.limit.return_value.collect.return_value
@@ -213,7 +215,7 @@ def test_upsert_dataframe_rejects_duplicate_user_ids_before_merging(
 def test_upsert_dataframe_merges_a_validated_source(
     delta_table: Mock,
 ) -> None:
-    spark, writer = make_writer()
+    _, writer = make_writer()
     source = make_dataframe_source()
     source_alias = Mock()
     source.alias.return_value = source_alias

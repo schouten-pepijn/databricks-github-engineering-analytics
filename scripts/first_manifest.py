@@ -93,7 +93,7 @@ def main(run_ids: list[str]) -> None:
     )
 
     # The same runs, cutoff and inputs produce the same manifest ID on retry.
-    build()
+    _ = build()
     check(
         spark.table(config.replay_manifest_table).count() == count_after_first_build,
         "repeating the same manifest build must not add a row",
@@ -103,7 +103,7 @@ def main(run_ids: list[str]) -> None:
     # A version that never existed:
     missing = replace(manifest, bronze_version=manifest.bronze_version + 1_000_000)
     try:
-        read_manifest_input(spark, missing).count()
+        _ = read_manifest_input(spark, missing).count()
     except ManifestInputUnavailableError as e:
         print("expected failure (missing version):", first_line(e))
     else:
@@ -113,7 +113,7 @@ def main(run_ids: list[str]) -> None:
     # window (version 1 dates from 2026-09-26):
     expired = replace(manifest, bronze_version=1)
     try:
-        read_manifest_input(spark, expired).count()
+        _ = read_manifest_input(spark, expired).count()
     except ManifestInputUnavailableError as e:
         print("expected failure (expired version):", first_line(e))
     else:
@@ -146,7 +146,7 @@ def main(run_ids: list[str]) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument(
+    _ = parser.add_argument(
         "--run-id",
         required=True,
         action="append",

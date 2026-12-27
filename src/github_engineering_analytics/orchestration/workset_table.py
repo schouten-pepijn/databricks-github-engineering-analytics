@@ -43,12 +43,12 @@ def write_workset(
     One row per Issue, with only the three key columns. The table is overwritten,
     not appended to, so a stale batch can never leak into the next one.
     """
-    require_test_catalog(catalog)
+    _ = require_test_catalog(catalog)
     # fullmatch (not match) so that "github_analytics_s5_x; DROP" is rejected.
     if not _SCHEMA.fullmatch(schema):
         raise ValueError(
             f"schema must be {WORKSET_SCHEMA_PREFIX} followed by 1-40 lowercase "
-            "letters, digits, or _"
+            + "letters, digits, or _"
         )
     missing = [name for name in KEY_COLUMNS if name not in keys.columns]
     if missing:

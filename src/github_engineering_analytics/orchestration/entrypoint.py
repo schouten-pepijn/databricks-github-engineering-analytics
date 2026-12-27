@@ -81,7 +81,7 @@ class FullLoadSettings:
         if bool(secret_scope) != bool(secret_key):
             raise ValueError(
                 "GITHUB_ANALYTICS_TOKEN_SECRET_SCOPE and "
-                "GITHUB_ANALYTICS_TOKEN_SECRET_KEY must be provided together"
+                + "GITHUB_ANALYTICS_TOKEN_SECRET_KEY must be provided together"
             )
 
         if token is not None and secret_scope is not None:
@@ -162,7 +162,7 @@ def resolve_github_token(
     if scope is None or key is None:
         raise ValueError(
             "GITHUB_ANALYTICS_TOKEN_SECRET_SCOPE and "
-            "GITHUB_ANALYTICS_TOKEN_SECRET_KEY must be provided together"
+            + "GITHUB_ANALYTICS_TOKEN_SECRET_KEY must be provided together"
         )
 
     try:

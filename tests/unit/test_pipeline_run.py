@@ -73,7 +73,7 @@ def test_pipeline_run_normalizes_started_at_to_utc() -> None:
 
 def test_pipeline_run_rejects_naive_started_at() -> None:
     with pytest.raises(ValueError, match="timezone-aware"):
-        PipelineRun(
+        _ = PipelineRun(
             run_id="run-123",
             source_name="github",
             entity_name="issues",
@@ -84,7 +84,7 @@ def test_pipeline_run_rejects_naive_started_at() -> None:
 
 def test_pipeline_run_rejects_empty_identifiers() -> None:
     with pytest.raises(ValueError, match="run_id"):
-        PipelineRun(
+        _ = PipelineRun(
             run_id="",
             source_name="github",
             entity_name="issues",
@@ -102,7 +102,7 @@ def test_pipeline_run_rejects_candidate_before_previous_watermark() -> None:
     )
 
     with pytest.raises(ValueError, match="must not be earlier"):
-        PipelineRun(
+        _ = PipelineRun(
             run_id="run-123",
             source_name="github",
             entity_name="issues",
@@ -194,7 +194,7 @@ def test_finished_pipeline_run_cannot_change_state_again() -> None:
     )
 
     with pytest.raises(ValueError, match="only running"):
-        pipeline_run.fail(
+        _ = pipeline_run.fail(
             error_message="Too late",
             finished_at=datetime(2026, 9, 19, 12, 12, tzinfo=UTC),
         )

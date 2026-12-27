@@ -131,4 +131,4 @@ def test_transform_rejects_invalid_labels_before_latest_snapshot_selection(
         ValueError,
         match="cannot form valid Silver issue-label relationships",
     ):
-        BronzeIssueToSilverLabelTransformer().transform(bronze)
+        _ = BronzeIssueToSilverLabelTransformer().transform(bronze)

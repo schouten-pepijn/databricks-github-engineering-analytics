@@ -171,7 +171,7 @@ def main(first_id: str, second_id: str) -> None:
         if unexplained:
             failures.append(
                 f"{entity} lineage differs from live Silver without a failed run: "
-                f"{unexplained}"
+                + f"{unexplained}"
             )
 
         report[entity] = {
@@ -210,7 +210,9 @@ def main(first_id: str, second_id: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--first", required=True, help="first replay execution_id")
-    parser.add_argument("--second", required=True, help="second replay execution_id")
+    _ = parser.add_argument("--first", required=True, help="first replay execution_id")
+    _ = parser.add_argument(
+        "--second", required=True, help="second replay execution_id"
+    )
     arguments = parser.parse_args()
     main(arguments.first, arguments.second)

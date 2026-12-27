@@ -8,6 +8,7 @@ Run the discovery step first, then fill in the two version dictionaries.
 """
 
 from databricks.connect import DatabricksSession
+from pyspark.sql import SparkSession
 
 from github_engineering_analytics.orchestration.silver_freeze import freeze_silver
 
@@ -31,7 +32,7 @@ END_VERSIONS = {  # the last MERGE of run 2, per table
 }
 
 
-def discover(spark) -> None:
+def discover(spark: SparkSession) -> None:
     """Print the Delta history of each source table, so the versions can be read."""
     for table in TABLES:
         rows = (
@@ -43,7 +44,7 @@ def discover(spark) -> None:
         print("HISTORY", table, [(r.version, r.operation) for r in rows])
 
 
-def freeze_both(spark) -> None:
+def freeze_both(spark: SparkSession) -> None:
     """Freeze the two moments into two isolated schemas."""
     for label, versions in (("base_v3", BASE_VERSIONS), ("end_v4", END_VERSIONS)):
         result = freeze_silver(

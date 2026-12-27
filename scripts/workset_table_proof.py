@@ -66,7 +66,7 @@ def main() -> None:
     # 3. Guards refuse before anything is written.
     for bad in ("github_analytics_silver", "github_analytics_s5_x; DROP"):
         try:
-            write_workset(spark, keys, catalog=CATALOG, schema=bad)
+            _ = write_workset(spark, keys, catalog=CATALOG, schema=bad)
         except ValueError as exc:
             print("REFUSED", repr(bad), "->", exc)
         else:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from typing import ClassVar
+from typing import ClassVar, final
 
 import pyspark.sql.functions as F
 from delta.tables import DeltaTable
@@ -25,6 +25,7 @@ from github_engineering_analytics.common.delta_contracts import (
 from github_engineering_analytics.control.replay_manifest import ReplayManifest
 
 
+@final
 class DeltaReplayManifestRepository:
     """Insert-only storage: a manifest_id once written, never changes.
 

@@ -121,4 +121,4 @@ def test_get_unknown_manifest_raises(
     repository = DeltaReplayManifestRepository(integration_spark, _config())
 
     with pytest.raises(ValueError, match="Replay manifest not found"):
-        repository.get(manifest_id)
+        _ = repository.get(manifest_id)

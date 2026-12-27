@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import ClassVar
+from typing import ClassVar, final
 
 import pyspark.sql.functions as F
 from delta.tables import DeltaTable
@@ -16,6 +16,7 @@ from github_engineering_analytics.common.delta_contracts import (
 )
 
 
+@final
 class DeltaBatchInputRepository:
     """Remember which Silver versions a batch run was pinned to.
 

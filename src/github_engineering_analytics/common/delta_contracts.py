@@ -73,5 +73,5 @@ def ensure_change_data_feed(spark: SparkSession, table_name: str) -> None:
     # the check above, every pipeline run would add an empty version.
     _ = spark.sql(
         f"ALTER TABLE {quoted} "
-        f"SET TBLPROPERTIES ('{CHANGE_DATA_FEED_PROPERTY}' = 'true')"
+        + f"SET TBLPROPERTIES ('{CHANGE_DATA_FEED_PROPERTY}' = 'true')"
     )

@@ -46,20 +46,20 @@ def main() -> None:
     workspace = WorkspaceClient(profile="databricks-dev")
 
     if "--drop" in sys.argv:
-        spark.sql(f"DROP SCHEMA IF EXISTS {CATALOG}.{SCHEMA} CASCADE")
+        _ = spark.sql(f"DROP SCHEMA IF EXISTS {CATALOG}.{SCHEMA} CASCADE")
         print("DROPPED", f"{CATALOG}.{SCHEMA}")
         return
 
     # 1. Create the scratch schema and a managed volume inside it. "IF NOT EXISTS"
     #    keeps a repeated run from failing, and a MANAGED volume has no external
     #    location to set up.
-    spark.sql(f"CREATE SCHEMA IF NOT EXISTS {CATALOG}.{SCHEMA}")
-    spark.sql(f"CREATE VOLUME IF NOT EXISTS {CATALOG}.{SCHEMA}.{VOLUME}")
+    _ = spark.sql(f"CREATE SCHEMA IF NOT EXISTS {CATALOG}.{SCHEMA}")
+    _ = spark.sql(f"CREATE VOLUME IF NOT EXISTS {CATALOG}.{SCHEMA}.{VOLUME}")
 
     volume_type = spark.sql(
         "SELECT volume_type FROM system.information_schema.volumes "
-        f"WHERE volume_catalog = '{CATALOG}' AND volume_schema = '{SCHEMA}' "
-        f"AND volume_name = '{VOLUME}'"
+        + f"WHERE volume_catalog = '{CATALOG}' AND volume_schema = '{SCHEMA}' "
+        + f"AND volume_name = '{VOLUME}'"
     ).collect()
     check(len(volume_type) == 1, "volume is not listed in information_schema")
     check(volume_type[0][0] == "MANAGED", f"expected MANAGED, got {volume_type[0][0]}")
@@ -67,7 +67,7 @@ def main() -> None:
 
     # 2. Upload one small JSON file and read the same bytes back.
     payload = json.dumps(PROBE_RECORD).encode("utf-8")
-    workspace.files.upload(FILE_PATH, io.BytesIO(payload), overwrite=True)
+    _ = workspace.files.upload(FILE_PATH, io.BytesIO(payload), overwrite=True)
 
     contents = workspace.files.download(FILE_PATH).contents
     if contents is None:

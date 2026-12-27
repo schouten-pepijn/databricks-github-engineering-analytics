@@ -110,13 +110,13 @@ def test_from_bronze_row_rejects_mismatched_issue_ids() -> None:
         ValueError,
         match="Bronze source_issue_id must match payload\\['id'\\]",
     ):
-        _from_payload(_valid_issue_payload(id=1002))
+        _ = _from_payload(_valid_issue_payload(id=1002))
 
 
 def test_from_bronze_row_rejects_duplicate_label_ids() -> None:
     """Require one label definition per repository and GitHub label ID."""
     with pytest.raises(ValueError, match="must not contain duplicate label IDs"):
-        _from_payload(
+        _ = _from_payload(
             _valid_issue_payload(
                 labels=[
                     {
@@ -174,13 +174,13 @@ def test_from_bronze_row_rejects_invalid_label_contract(
 ) -> None:
     """Fail before Silver writes when nested label fields violate the contract."""
     with pytest.raises(ValueError, match=message):
-        _from_payload(_valid_issue_payload(labels=labels))
+        _ = _from_payload(_valid_issue_payload(labels=labels))
 
 
 def test_from_bronze_row_rejects_naive_observation_timestamp() -> None:
     """Require the Bronze source timestamp to be comparable across runs."""
     with pytest.raises(ValueError, match="source_updated_at must be timezone-aware"):
-        _from_payload(
+        _ = _from_payload(
             _valid_issue_payload(),
             source_updated_at=datetime(2026, 9, 20, 11, 30),
         )

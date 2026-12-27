@@ -18,7 +18,7 @@ CATALOG = "github_engineering_analytics_test"
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--run-id", required=True)
+    _ = parser.add_argument("--run-id", required=True)
     args = parser.parse_args()
 
     spark = (

@@ -97,7 +97,7 @@ def prepare_batch(
         {} if idle else plan_ranges(stored=stored, baseline=baseline, current=current)
     )
 
-    freeze_silver(
+    _ = freeze_silver(
         spark,
         catalog=config.catalog,
         label=config.label,

@@ -16,7 +16,7 @@ import re
 from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from itertools import batched
-from typing import Any, Protocol
+from typing import Any, Protocol, final
 
 import pyspark.sql.functions as F
 from databricks.sdk.errors import NotFound
@@ -63,6 +63,7 @@ class FileStore(Protocol):
         ...
 
 
+@final
 class VolumeFileStore:
     """Files in a Unity Catalog volume, through the Databricks Files API."""
 
@@ -79,7 +80,7 @@ class VolumeFileStore:
         return contents.read()
 
     def write(self, path: str, data: bytes) -> None:
-        self._files.upload(path, io.BytesIO(data), overwrite=False)
+        _ = self._files.upload(path, io.BytesIO(data), overwrite=False)
 
 
 @dataclass(frozen=True)
@@ -155,7 +156,7 @@ def export_run(
     run_id: str,
 ) -> ExportResult:
     """Export one Bronze run into the landing volume of a TEST catalog."""
-    require_test_catalog(catalog)
+    _ = require_test_catalog(catalog)
     if not _RUN_ID.fullmatch(run_id):
         raise ValueError("run_id must be 1-64 letters, digits, '_' or '-'")
 

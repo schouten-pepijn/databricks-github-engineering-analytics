@@ -60,7 +60,7 @@ def test_rows_are_split_into_numbered_files() -> None:
 
 def test_a_repeated_export_writes_nothing() -> None:
     store = FakeStore()
-    module.write_files([row(1)], store=store, folder="/v")
+    _ = module.write_files([row(1)], store=store, folder="/v")
 
     result = module.write_files([row(1)], store=store, folder="/v")
 
@@ -69,7 +69,7 @@ def test_a_repeated_export_writes_nothing() -> None:
 
 def test_a_half_finished_export_is_completed() -> None:
     store = FakeStore()
-    module.write_files([row(1)], store=store, folder="/v", lines_per_file=1)
+    _ = module.write_files([row(1)], store=store, folder="/v", lines_per_file=1)
 
     result = module.write_files(
         [row(1), row(2)], store=store, folder="/v", lines_per_file=1
@@ -80,11 +80,11 @@ def test_a_half_finished_export_is_completed() -> None:
 
 def test_a_file_with_other_content_is_never_replaced() -> None:
     store = FakeStore()
-    module.write_files([row(1)], store=store, folder="/v")
+    _ = module.write_files([row(1)], store=store, folder="/v")
     before = dict(store.files)
 
     with pytest.raises(RuntimeError, match="not overwritten"):
-        module.write_files([row(1, title="changed")], store=store, folder="/v")
+        _ = module.write_files([row(1, title="changed")], store=store, folder="/v")
 
     assert store.files == before
 
@@ -100,7 +100,7 @@ def test_export_run_writes_into_the_run_folder(
     assert result.written == 1
     assert list(store.files) == [
         f"/Volumes/{CATALOG}/github_analytics_s6_landing/landing"
-        "/issues/run_id=42/part-00000.jsonl"
+        + "/issues/run_id=42/part-00000.jsonl"
     ]
 
 
@@ -108,7 +108,7 @@ def test_an_unknown_run_is_an_error(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(module, "read_run_rows", Mock(return_value=iter([])))
 
     with pytest.raises(ValueError, match="no Bronze rows"):
-        module.export_run(Mock(), FakeStore(), catalog=CATALOG, run_id="9")
+        _ = module.export_run(Mock(), FakeStore(), catalog=CATALOG, run_id="9")
 
 
 @pytest.mark.parametrize(
@@ -119,5 +119,5 @@ def test_bad_input_is_refused_before_any_write(catalog: str, run_id: str) -> Non
     spark = Mock()
 
     with pytest.raises(ValueError):
-        module.export_run(spark, FakeStore(), catalog=catalog, run_id=run_id)
+        _ = module.export_run(spark, FakeStore(), catalog=catalog, run_id=run_id)
     spark.sql.assert_not_called()

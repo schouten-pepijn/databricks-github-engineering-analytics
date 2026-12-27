@@ -22,7 +22,7 @@ def main(manifest_id: str, execution_id: str) -> None:
     # Validate the ID before connecting, so a typo costs nothing: no Databricks
     # session is started and no table is touched.
     try:
-        validate_execution_id(execution_id)
+        _ = validate_execution_id(execution_id)
     except ValueError as e:
         raise SystemExit(str(e)) from e
 
@@ -46,7 +46,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     # Hyphens are the usual spelling for a laptop script. The Databricks job
     # uses underscores, see silver_replay_entrypoint.py.
-    parser.add_argument("--manifest-id", required=True)
-    parser.add_argument("--execution-id", required=True)
+    _ = parser.add_argument("--manifest-id", required=True)
+    _ = parser.add_argument("--execution-id", required=True)
     arguments = parser.parse_args()
     main(arguments.manifest_id, arguments.execution_id)

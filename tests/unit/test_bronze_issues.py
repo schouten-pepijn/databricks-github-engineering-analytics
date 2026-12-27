@@ -54,7 +54,7 @@ def test_bronze_issue_record_rejects_invalid_required_payload_fields(
     payload: dict[str, object],
 ) -> None:
     with pytest.raises(ValueError):
-        BronzeIssueRecord.from_github_payload(
+        _ = BronzeIssueRecord.from_github_payload(
             repository_owner="delta-io",
             repository_name="delta",
             payload=payload,
@@ -71,7 +71,7 @@ def test_bronze_issue_record_rejects_naive_pipeline_timestamps(
 ) -> None:
     with pytest.raises(ValueError, match=f"{timestamp_field} must be timezone-aware"):
         if timestamp_field == "ingested_at":
-            BronzeIssueRecord.from_github_payload(
+            _ = BronzeIssueRecord.from_github_payload(
                 repository_owner="delta-io",
                 repository_name="delta",
                 payload={"id": 123, "updated_at": "2026-09-20T12:03:00Z"},
@@ -81,7 +81,7 @@ def test_bronze_issue_record_rejects_naive_pipeline_timestamps(
                 page_or_batch_reference="page-1",
             )
         else:
-            BronzeIssueRecord.from_github_payload(
+            _ = BronzeIssueRecord.from_github_payload(
                 repository_owner="delta-io",
                 repository_name="delta",
                 payload={"id": 123, "updated_at": "2026-09-20T12:03:00Z"},
@@ -134,7 +134,7 @@ def test_bronze_issue_record_rejects_non_json_serializable_payload() -> None:
     }
 
     with pytest.raises(ValueError, match="payload must be JSON-serializable"):
-        BronzeIssueRecord.from_github_payload(
+        _ = BronzeIssueRecord.from_github_payload(
             repository_owner="delta-io",
             repository_name="delta",
             payload=payload,

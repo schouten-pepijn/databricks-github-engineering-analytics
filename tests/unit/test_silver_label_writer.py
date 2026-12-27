@@ -9,6 +9,8 @@ from github_engineering_analytics.silver.labels import (
     SilverLabel,
 )
 
+_DEFAULT_TIME = datetime(2026, 9, 20, 11, 30, tzinfo=UTC)
+
 
 def make_writer(
     session_timezone: str = "UTC",
@@ -28,7 +30,7 @@ def make_writer(
 def make_label(
     *,
     label_id: int = 2001,
-    observed_at: datetime = datetime(2026, 9, 20, 11, 30, tzinfo=UTC),
+    observed_at: datetime = _DEFAULT_TIME,
 ) -> SilverLabel:
     """Build one valid Silver label for writer tests."""
     return SilverLabel(
@@ -178,8 +180,8 @@ def test_upsert_merges_one_label_using_the_silver_business_key(mocker) -> None:
     target_alias.merge.assert_called_once_with(
         source_alias,
         "target.repository_owner = source.repository_owner "
-        "AND target.repository_name = source.repository_name "
-        "AND target.label_id = source.label_id",
+        + "AND target.repository_name = source.repository_name "
+        + "AND target.label_id = source.label_id",
     )
     assert merge_builder.whenMatchedUpdate.call_args.kwargs["condition"] == (
         "source.observed_at >= target.observed_at"
@@ -215,7 +217,7 @@ def test_upsert_dataframe_rejects_missing_required_columns_before_writing(
     delta_table = mocker.patch(
         "github_engineering_analytics.silver.labels.DeltaTable",
     )
-    spark, writer = make_writer()
+    _, writer = make_writer()
     source = make_dataframe_source()
     source.columns.remove("observed_at")
 
@@ -249,7 +251,7 @@ def test_upsert_dataframe_rejects_duplicate_business_keys_before_merging(
     delta_table = mocker.patch(
         "github_engineering_analytics.silver.labels.DeltaTable",
     )
-    spark, writer = make_writer()
+    _, writer = make_writer()
     source = make_dataframe_source()
     (
         source.groupBy.return_value.count.return_value.where.return_value.limit.return_value.collect.return_value
@@ -300,8 +302,8 @@ def test_upsert_dataframe_merges_a_validated_source(mocker) -> None:
     target_alias.merge.assert_called_once_with(
         source_alias,
         "target.repository_owner = source.repository_owner "
-        "AND target.repository_name = source.repository_name "
-        "AND target.label_id = source.label_id",
+        + "AND target.repository_name = source.repository_name "
+        + "AND target.label_id = source.label_id",
     )
     assert merge_builder.whenMatchedUpdate.call_args.kwargs["condition"] == (
         "source.observed_at >= target.observed_at"

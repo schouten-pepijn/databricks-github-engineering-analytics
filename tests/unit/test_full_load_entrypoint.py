@@ -128,7 +128,7 @@ def test_full_load_settings_rejects_incomplete_secret_reference(
     environment: dict[str, str],
 ) -> None:
     with pytest.raises(ValueError, match="TOKEN_SECRET"):
-        FullLoadSettings.from_environment(environment)
+        _ = FullLoadSettings.from_environment(environment)
 
 
 def test_full_load_settings_rejects_direct_token_and_secret_reference() -> None:
@@ -142,7 +142,7 @@ def test_full_load_settings_rejects_direct_token_and_secret_reference() -> None:
     }
 
     with pytest.raises(ValueError, match="GITHUB_TOKEN"):
-        FullLoadSettings.from_environment(environment)
+        _ = FullLoadSettings.from_environment(environment)
 
 
 @pytest.mark.parametrize(
@@ -164,7 +164,7 @@ def test_full_load_settings_rejects_missing_required_values(
     del environment[missing_variable]
 
     with pytest.raises(ValueError, match=missing_variable):
-        FullLoadSettings.from_environment(environment)
+        _ = FullLoadSettings.from_environment(environment)
 
 
 def test_main_builds_spark_and_runs_full_load_from_environment(
@@ -410,7 +410,7 @@ def test_resolve_github_token_rejects_blank_databricks_secret() -> None:
     )
 
     with pytest.raises(ValueError, match="github-secrets/api-token"):
-        resolve_github_token(
+        _ = resolve_github_token(
             settings=settings,
             spark=Mock(),
             secret_getter=Mock(return_value="   "),
@@ -482,7 +482,7 @@ def test_resolve_github_token_adds_context_when_secret_read_fails() -> None:
         RuntimeError,
         match="github-secrets/api-token",
     ):
-        resolve_github_token(
+        _ = resolve_github_token(
             settings=settings,
             spark=Mock(),
             secret_getter=Mock(side_effect=RuntimeError("permission denied")),

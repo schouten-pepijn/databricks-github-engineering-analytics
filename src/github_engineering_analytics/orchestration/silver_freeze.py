@@ -66,7 +66,7 @@ def _count_at_version(spark: SparkSession, table: str, version: int) -> int:
     try:
         rows = spark.sql(
             f"SELECT count(*) AS c FROM {quote_multipart_identifier(table)} "
-            f"VERSION AS OF {version}"
+            + f"VERSION AS OF {version}"
         ).collect()
     except PySparkException as exc:
         raise FrozenInputUnavailableError(
@@ -90,7 +90,7 @@ def freeze_silver(
     therefore runs before the first write, and a failure during the writes names
     exactly which tables to remove.
     """
-    require_test_catalog(catalog)
+    _ = require_test_catalog(catalog)
     schema = frozen_schema_name(label)
     _require_pinned_versions(versions)
     if "." in source_schema:
@@ -124,14 +124,14 @@ def freeze_silver(
         for name in SILVER_TABLES:
             _ = spark.sql(
                 f"CREATE TABLE {quote_multipart_identifier(targets[name])} AS "
-                f"SELECT * FROM {quote_multipart_identifier(sources[name])} "
-                f"VERSION AS OF {versions[name]}"
+                + f"SELECT * FROM {quote_multipart_identifier(sources[name])} "
+                + f"VERSION AS OF {versions[name]}"
             )
             stored_rows = spark.table(targets[name]).count()
             if stored_rows != expected_rows[name]:
                 raise RuntimeError(
                     f"{targets[name]}: expected {expected_rows[name]} rows, "
-                    f"found {stored_rows}"
+                    + f"found {stored_rows}"
                 )
             written[name] = {
                 "table": targets[name],
@@ -142,7 +142,7 @@ def freeze_silver(
         leftover = [t for t in targets.values() if spark.catalog.tableExists(t)]
         raise RuntimeError(
             f"freeze failed after writing {len(written)} of {len(SILVER_TABLES)} "
-            f"tables; remove these by exact name: {leftover}"
+            + f"tables; remove these by exact name: {leftover}"
         ) from exc
 
     return written

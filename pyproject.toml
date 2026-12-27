@@ -97,6 +97,24 @@ markers = [
 # and counts every warning (about 2,000 from the "recommended" rules), so a
 # warning would fail the job. Only real errors may fail it.
 failOnWarnings = false
+# PySpark, Delta and the Databricks SDK are only partly typed. These rules report
+# that in nearly every Spark call, and only casts would silence them in our code.
+reportAny = false
+reportExplicitAny = false
+reportMissingTypeStubs = false
+reportUnknownArgumentType = false
+reportUnknownLambdaType = false
+reportUnknownMemberType = false
+reportUnknownVariableType = false
+
+# Tests replace Spark with mocks and fakes, which have no useful types.
+[[tool.basedpyright.executionEnvironments]]
+root = "tests"
+reportMissingParameterType = false
+reportPrivateUsage = false
+reportUnannotatedClassAttribute = false
+reportUnknownParameterType = false
+reportUnusedParameter = false
 
 [tool.databricks.environment]
 environment_version = "3"

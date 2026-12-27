@@ -82,7 +82,7 @@ def test_a_business_difference_fails() -> None:
     spark = _spark(_frame(("a", "open", "r1")), _frame(("a", "closed", "r1")))
 
     with pytest.raises(CandidateMismatchError, match="fact_issue"):
-        _compare(spark)
+        _ = _compare(spark)
 
 
 def test_a_duplicate_row_counts_as_a_difference() -> None:
@@ -90,7 +90,7 @@ def test_a_duplicate_row_counts_as_a_difference() -> None:
     spark = _spark(_frame(row, row), _frame(row))
 
     with pytest.raises(CandidateMismatchError, match="only_candidate=1"):
-        _compare(spark)
+        _ = _compare(spark)
 
 
 def test_different_columns_fail() -> None:
@@ -98,14 +98,14 @@ def test_different_columns_fail() -> None:
     spark = _spark(_frame(("a", "open", "r1")), other)
 
     with pytest.raises(CandidateMismatchError, match="only_full=-1"):
-        _compare(spark)
+        _ = _compare(spark)
 
 
 def test_a_non_test_catalog_is_refused_before_any_read() -> None:
     spark = Mock()
 
     with pytest.raises(ValueError):
-        compare_gold_candidate(
+        _ = compare_gold_candidate(
             spark,
             catalog="github_engineering_analytics_prod",
             candidate_schema="a",

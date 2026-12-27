@@ -176,7 +176,7 @@ def fixture_bronze(integration_spark: SparkSession) -> Iterator[FixtureBronze]:
     catalog = os.environ["DATABRICKS_TEST_CATALOG"]
     table = f"{catalog}.github_analytics_bronze.pytest_replay_silver_{uuid4().hex[:10]}"
     quoted = quote_multipart_identifier(table)
-    integration_spark.sql(
+    _ = integration_spark.sql(
         "CREATE SCHEMA IF NOT EXISTS "
         + quote_multipart_identifier(f"{catalog}.github_analytics_bronze")
     )
@@ -193,7 +193,7 @@ def fixture_bronze(integration_spark: SparkSession) -> Iterator[FixtureBronze]:
             table, baseline_version, _latest_version(integration_spark, table)
         )
     finally:
-        integration_spark.sql(f"DROP TABLE IF EXISTS {quoted}")
+        _ = integration_spark.sql(f"DROP TABLE IF EXISTS {quoted}")
 
 
 def _replay(

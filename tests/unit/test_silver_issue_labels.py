@@ -100,13 +100,13 @@ def test_from_bronze_row_rejects_a_payload_for_another_issue() -> None:
         ValueError,
         match=r"Bronze source_issue_id must match payload\['id'\]",
     ):
-        _from_payload(_valid_issue_payload(id=1002))
+        _ = _from_payload(_valid_issue_payload(id=1002))
 
 
 def test_from_bronze_row_rejects_duplicate_label_ids() -> None:
     """Keep the relation grain unambiguous within one issue payload."""
     with pytest.raises(ValueError, match="must not contain duplicate label IDs"):
-        _from_payload(
+        _ = _from_payload(
             _valid_issue_payload(
                 labels=[
                     {

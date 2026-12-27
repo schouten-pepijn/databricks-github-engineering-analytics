@@ -68,7 +68,7 @@ def prove_the_failure(spark: SparkSession) -> None:
 
 
 if __name__ == "__main__":
-    require_test_catalog(CATALOG)
+    _ = require_test_catalog(CATALOG)
     session = (
         DatabricksSession.builder.profile("databricks-dev").serverless().getOrCreate()
     )

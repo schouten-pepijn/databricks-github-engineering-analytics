@@ -34,17 +34,17 @@ def bronze_table(integration_spark: SparkSession) -> Iterator[str]:
     name = f"{config.catalog}.{config.bronze_schema}.pytest_manifest_{uuid4().hex}"
     schema = quote_multipart_identifier(f"{config.catalog}.{config.bronze_schema}")
 
-    integration_spark.sql(f"CREATE SCHEMA IF NOT EXISTS {schema}")
-    integration_spark.sql(
+    _ = integration_spark.sql(f"CREATE SCHEMA IF NOT EXISTS {schema}")
+    _ = integration_spark.sql(
         f"CREATE TABLE {quote_multipart_identifier(name)} ("
-        "repository_owner STRING, repository_name STRING, "
-        "_run_id STRING, issue_id BIGINT) USING DELTA"
+        + "repository_owner STRING, repository_name STRING, "
+        + "_run_id STRING, issue_id BIGINT) USING DELTA"
     )
 
     try:
         yield name
     finally:
-        integration_spark.sql(
+        _ = integration_spark.sql(
             f"DROP TABLE IF EXISTS {quote_multipart_identifier(name)}"
         )
 
@@ -53,7 +53,7 @@ def append_run(
     spark: SparkSession, table: str, run_id: str, issue_ids: list[int]
 ) -> None:
     values = ", ".join(f"('psf', 'requests', '{run_id}', {i})" for i in issue_ids)
-    spark.sql(f"INSERT INTO {quote_multipart_identifier(table)} VALUES {values}")
+    _ = spark.sql(f"INSERT INTO {quote_multipart_identifier(table)} VALUES {values}")
 
 
 def latest_version(spark: SparkSession, table: str) -> int:
@@ -114,7 +114,7 @@ def test_missing_bronze_version_fails_explicitly(
     missing_version = replace(valid, bronze_version=999_999)
 
     with pytest.raises(ManifestInputUnavailableError, match="version 999999"):
-        read_manifest_input(integration_spark, missing_version)
+        _ = read_manifest_input(integration_spark, missing_version)
 
 
 def test_run_without_rows_at_version_fails_explicitly(
@@ -128,7 +128,7 @@ def test_run_without_rows_at_version_fails_explicitly(
     )
 
     with pytest.raises(ManifestInputUnavailableError, match="run-404"):
-        read_manifest_input(integration_spark, manifest)
+        _ = read_manifest_input(integration_spark, manifest)
 
 
 def commit_time(spark: SparkSession, table: str, version: int) -> datetime:
@@ -170,4 +170,4 @@ def test_resolve_bronze_version_follows_commit_times(
         seconds=1
     )
     with pytest.raises(ManifestInputUnavailableError, match="no Delta commit"):
-        resolve_bronze_version(integration_spark, bronze_table, before_everything)
+        _ = resolve_bronze_version(integration_spark, bronze_table, before_everything)

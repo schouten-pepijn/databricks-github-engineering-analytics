@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import ClassVar, Self
+from typing import ClassVar, Self, final
 
 import pyspark.sql.functions as F
 from delta.tables import DeltaTable
@@ -103,6 +103,7 @@ class SilverIssueLabelTransformation:
     relationships: DataFrame
 
 
+@final
 class DeltaSilverIssueLabelWriter:
     """Persist current Issue-to-Label relationships at Silver grain.
 
@@ -157,21 +158,21 @@ class DeltaSilverIssueLabelWriter:
             operation="writing Silver Issue-to-Label relationships",
         )
 
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE SCHEMA IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._schema_name)}"
+            + f"{quote_multipart_identifier(self._schema_name)}"
         )
 
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE TABLE IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._table_name)} ("
-            "repository_owner STRING NOT NULL, "
-            "repository_name STRING NOT NULL, "
-            "issue_id BIGINT NOT NULL, "
-            "label_id BIGINT NOT NULL, "
-            "observed_at TIMESTAMP NOT NULL, "
-            "source_run_id STRING NOT NULL"
-            ") USING DELTA"
+            + f"{quote_multipart_identifier(self._table_name)} ("
+            + "repository_owner STRING NOT NULL, "
+            + "repository_name STRING NOT NULL, "
+            + "issue_id BIGINT NOT NULL, "
+            + "label_id BIGINT NOT NULL, "
+            + "observed_at TIMESTAMP NOT NULL, "
+            + "source_run_id STRING NOT NULL"
+            + ") USING DELTA"
         )
 
         # Switch the change feed on after the table exists and before any data
@@ -600,7 +601,7 @@ class BronzeIssueToSilverLabelTransformer:
         if invalid_rows.limit(1).count():
             raise ValueError(
                 "Bronze source contains rows that cannot form valid "
-                "Silver issue-label relationships"
+                + "Silver issue-label relationships"
             )
 
     @staticmethod
@@ -622,5 +623,5 @@ class BronzeIssueToSilverLabelTransformer:
         if invalid_rows.limit(1).count():
             raise ValueError(
                 "Bronze source contains rows that cannot form valid "
-                "Silver issue-label relationships"
+                + "Silver issue-label relationships"
             )

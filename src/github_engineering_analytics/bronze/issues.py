@@ -6,7 +6,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import ClassVar, Self
+from typing import ClassVar, Self, final
 
 from pyspark.sql import SparkSession
 from pyspark.sql.types import (
@@ -133,6 +133,7 @@ class BronzeIssueRecord:
             raise ValueError(f"{field_name} must not be empty")
 
 
+@final
 class DeltaBronzeIssueWriter:
     """Append source-oriented Bronze Issue records to a Delta table.
 
@@ -208,9 +209,9 @@ class DeltaBronzeIssueWriter:
             operation="reading or writing Bronze issue records",
         )
 
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE SCHEMA IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._schema_name)}"
+            + f"{quote_multipart_identifier(self._schema_name)}"
         )
 
         # NOT NULL columns make Delta reject an incomplete row at write time.

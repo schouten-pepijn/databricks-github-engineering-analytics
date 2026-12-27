@@ -18,6 +18,6 @@ def test_transform_rejects_missing_bronze_columns() -> None:
     ]
 
     with pytest.raises(ValueError, match="Bronze source is missing required columns"):
-        transformer.transform(bronze)
+        _ = transformer.transform(bronze)
 
     bronze.withColumn.assert_not_called()

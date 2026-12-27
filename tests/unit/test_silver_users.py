@@ -53,7 +53,7 @@ def test_from_bronze_row_normalizes_a_valid_user() -> None:
 
 def test_from_bronze_row_rejects_a_missing_user() -> None:
     with pytest.raises(ValueError, match="payload\\['user'\\] must be a JSON object"):
-        _from_payload(_validate_issue_payload(user=None))
+        _ = _from_payload(_validate_issue_payload(user=None))
 
 
 def test_from_bronze_row_rejects_an_invalid_user_id() -> None:
@@ -61,7 +61,7 @@ def test_from_bronze_row_rejects_an_invalid_user_id() -> None:
         ValueError,
         match="payload\\['user'\\]\\['id'\\] must be a positive integer",
     ):
-        _from_payload(
+        _ = _from_payload(
             _validate_issue_payload(user={"id": 0, "login": "octocat", "type": "User"})
         )
 
@@ -71,12 +71,12 @@ def test_from_bronze_row_rejects_a_mismatched_issue_id() -> None:
         ValueError,
         match="Bronze source_issue_id must match payload\\['id'\\]",
     ):
-        _from_payload(_validate_issue_payload(id=1002))
+        _ = _from_payload(_validate_issue_payload(id=1002))
 
 
 def test_from_bronze_row_rejects_invalid_json() -> None:
     with pytest.raises(ValueError, match="raw_json must contain valid JSON"):
-        SilverUser.from_bronze_row(
+        _ = SilverUser.from_bronze_row(
             raw_json="not-json",
             source_issue_id=1001,
             source_updated_at=datetime(2026, 9, 20, 11, 30, tzinfo=UTC),
@@ -86,7 +86,7 @@ def test_from_bronze_row_rejects_invalid_json() -> None:
 
 def test_from_bronze_row_rejects_naive_observation_timestamp() -> None:
     with pytest.raises(ValueError, match="source_updated_at must be timezone-aware"):
-        _from_payload(
+        _ = _from_payload(
             _validate_issue_payload(),
             source_updated_at=datetime(2026, 9, 20, 11, 30),
         )
@@ -97,7 +97,7 @@ def test_from_bronze_row_rejects_an_empty_user_login() -> None:
         ValueError,
         match="payload\\['user'\\]\\['login'\\] must be a non-empty string",
     ):
-        _from_payload(
+        _ = _from_payload(
             _validate_issue_payload(
                 user={
                     "id": 2001,
@@ -113,7 +113,7 @@ def test_from_bronze_row_rejects_a_missing_user_type() -> None:
         ValueError,
         match="payload\\['user'\\]\\['type'\\] must be a non-empty string",
     ):
-        _from_payload(
+        _ = _from_payload(
             _validate_issue_payload(
                 user={
                     "id": 2001,

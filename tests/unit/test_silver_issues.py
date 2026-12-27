@@ -71,7 +71,7 @@ def test_from_bronze_row_identifies_pull_requests() -> None:
 
 def test_from_bronze_row_rejects_invalid_json() -> None:
     with pytest.raises(ValueError, match="raw_json must contain valid JSON"):
-        SilverIssue.from_bronze_row(
+        _ = SilverIssue.from_bronze_row(
             repository_owner="psf",
             repository_name="requests",
             issue_id=1001,
@@ -85,14 +85,14 @@ def test_from_bronze_row_rejects_naive_timestamp() -> None:
         ValueError,
         match="payload\\['created_at'\\] must include timezone information",
     ):
-        _from_payload(_valid_payload(created_at="2026-09-20T10:00:00"))
+        _ = _from_payload(_valid_payload(created_at="2026-09-20T10:00:00"))
 
 
 def test_from_bronze_row_rejects_mismatched_issue_ids() -> None:
     with pytest.raises(
         ValueError, match="Bronze issue_id must match payload\\['id'\\]"
     ):
-        _from_payload(_valid_payload(id=2002))
+        _ = _from_payload(_valid_payload(id=2002))
 
 
 @pytest.mark.parametrize(
@@ -112,7 +112,7 @@ def test_from_bronze_row_rejects_an_invalid_issue_author(user: object) -> None:
             r"(?:a JSON object|a positive integer)"
         ),
     ):
-        _from_payload(_valid_payload(user=user))
+        _ = _from_payload(_valid_payload(user=user))
 
 
 @pytest.mark.parametrize(
@@ -131,8 +131,8 @@ def test_from_bronze_row_rejects_invalid_bronze_metadata(
     with pytest.raises(ValueError, match=f"{field_name} must be a non-empty string"):
         if field_name == "repository_owner":
             # The cast preserves the deliberately invalid runtime value for this test.
-            _from_payload(_valid_payload(), repository_owner=cast(str, value))
+            _ = _from_payload(_valid_payload(), repository_owner=cast(str, value))
         elif field_name == "repository_name":
-            _from_payload(_valid_payload(), repository_name=cast(str, value))
+            _ = _from_payload(_valid_payload(), repository_name=cast(str, value))
         else:
-            _from_payload(_valid_payload(), source_run_id=cast(str, value))
+            _ = _from_payload(_valid_payload(), source_run_id=cast(str, value))

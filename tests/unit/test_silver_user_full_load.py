@@ -40,7 +40,7 @@ def test_run_bronze_to_silver_users_processes_all_bronze_history_when_unscoped(
 
     transformer_constructor = mocker.patch(
         "github_engineering_analytics.silver.users_full_load."
-        "BronzeIssueToSilverUserTransformer",
+        + "BronzeIssueToSilverUserTransformer",
         return_value=transformer,
     )
     writer_constructor = mocker.patch(
@@ -89,7 +89,7 @@ def test_run_bronze_to_silver_users_filters_on_the_bronze_run_id(
 
     mocker.patch(
         "github_engineering_analytics.silver.users_full_load."
-        "BronzeIssueToSilverUserTransformer",
+        + "BronzeIssueToSilverUserTransformer",
         return_value=transformer,
     )
     mocker.patch(

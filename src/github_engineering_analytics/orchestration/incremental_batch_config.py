@@ -40,7 +40,7 @@ class IncrementalBatchConfig:
     run_id: str
 
     def __post_init__(self) -> None:
-        require_test_catalog(self.catalog)
+        _ = require_test_catalog(self.catalog)
         # fullmatch (not match) so that "123; DROP" is rejected.
         if not _RUN_ID.fullmatch(self.run_id):
             raise ValueError("run_id must be 1-20 digits")

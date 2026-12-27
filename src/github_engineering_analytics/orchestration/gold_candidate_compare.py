@@ -80,7 +80,7 @@ def compare_gold_candidate(
     full_schema: str,
 ) -> list[TableComparison]:
     """Compare every table pair, or raise with all results if one differs."""
-    require_test_catalog(catalog)
+    _ = require_test_catalog(catalog)
     results = [
         _compare_table(
             spark,

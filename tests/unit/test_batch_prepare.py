@@ -104,7 +104,7 @@ def test_the_first_run_needs_a_baseline_and_writes_nothing_without_it(
     fakes = Fakes(monkeypatch, {})
 
     with pytest.raises(ValueError, match="pass a baseline"):
-        module.prepare_batch(Mock(), config=CONFIG)
+        _ = module.prepare_batch(Mock(), config=CONFIG)
     fakes.freeze.assert_not_called()
     fakes.inputs.save.assert_not_called()
 
@@ -112,7 +112,9 @@ def test_the_first_run_needs_a_baseline_and_writes_nothing_without_it(
 def test_the_first_run_uses_the_baseline(monkeypatch: pytest.MonkeyPatch) -> None:
     fakes = Fakes(monkeypatch, {})
 
-    module.prepare_batch(Mock(), config=CONFIG, baseline={ISSUES: 4, ISSUE_LABELS: 5})
+    _ = module.prepare_batch(
+        Mock(), config=CONFIG, baseline={ISSUES: 4, ISSUE_LABELS: 5}
+    )
 
     assert fakes.changed.call_args.kwargs["issues_range"] == ChangeRange(5, 5)
 
@@ -123,7 +125,7 @@ def test_a_partial_change_is_refused_before_anything_is_written(
     fakes = Fakes(monkeypatch, {ISSUES: 5, ISSUE_LABELS: 4})
 
     with pytest.raises(NothingToProcessError):
-        module.prepare_batch(Mock(), config=CONFIG)
+        _ = module.prepare_batch(Mock(), config=CONFIG)
     fakes.freeze.assert_not_called()
     fakes.write.assert_not_called()
 

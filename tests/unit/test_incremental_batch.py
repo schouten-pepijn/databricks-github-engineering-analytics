@@ -36,24 +36,24 @@ def test_later_runs_start_after_the_stored_position() -> None:
 
 def test_the_first_run_without_a_baseline_is_refused() -> None:
     with pytest.raises(ValueError, match="pass a baseline"):
-        plan_ranges(stored={}, baseline=None, current=CURRENT)
+        _ = plan_ranges(stored={}, baseline=None, current=CURRENT)
 
 
 def test_a_baseline_next_to_stored_positions_is_refused() -> None:
     with pytest.raises(ValueError, match="only allowed when no position"):
-        plan_ranges(stored=BASELINE, baseline=BASELINE, current=CURRENT)
+        _ = plan_ranges(stored=BASELINE, baseline=BASELINE, current=CURRENT)
 
 
 def test_stored_positions_must_cover_exactly_the_tables() -> None:
     with pytest.raises(ValueError, match="do not match"):
-        plan_ranges(stored={"t.issues": 3}, baseline=None, current=CURRENT)
+        _ = plan_ranges(stored={"t.issues": 3}, baseline=None, current=CURRENT)
 
 
 def test_a_table_without_a_new_version_is_named() -> None:
     stored = {"t.issues": 4, "t.labels": 3}
 
     with pytest.raises(NothingToProcessError, match="t.issues"):
-        plan_ranges(stored=stored, baseline=None, current=CURRENT)
+        _ = plan_ranges(stored=stored, baseline=None, current=CURRENT)
 
 
 # ---- run_batch -------------------------------------------------------------
@@ -131,7 +131,7 @@ def test_a_partial_change_is_still_refused() -> None:
     harness = Harness(stored={"t.issues": 4, "t.labels": 3})
 
     with pytest.raises(NothingToProcessError, match="t.issues"):
-        harness.run(baseline=None)
+        _ = harness.run(baseline=None)
 
     assert harness.calls == []
     harness.positions.commit_positions.assert_not_called()
@@ -141,7 +141,7 @@ def test_a_failed_comparison_leaves_the_positions_alone() -> None:
     harness = Harness()
 
     with pytest.raises(RuntimeError, match="differs"):
-        harness.run(compare_error=RuntimeError("candidate differs"))
+        _ = harness.run(compare_error=RuntimeError("candidate differs"))
 
     assert harness.calls == ["workset", "candidate", "compare"]
     harness.positions.commit_positions.assert_not_called()
@@ -151,7 +151,7 @@ def test_fail_after_write_stops_after_the_compare_and_before_the_commit() -> Non
     harness = Harness()
 
     with pytest.raises(SimulatedFailureError):
-        harness.run(fail_after_write=True)
+        _ = harness.run(fail_after_write=True)
 
     assert harness.calls == ["workset", "candidate", "compare"]
     harness.positions.commit_positions.assert_not_called()
@@ -161,7 +161,7 @@ def test_a_bad_plan_stops_before_anything_is_built() -> None:
     harness = Harness()
 
     with pytest.raises(ValueError, match="pass a baseline"):
-        harness.run(baseline=None)
+        _ = harness.run(baseline=None)
 
     assert harness.calls == []
 
@@ -171,7 +171,7 @@ def test_the_second_run_reads_from_the_stored_position() -> None:
     current_moved = {"t.issues": 5, "t.labels": 7}
     seen: list[object] = []
 
-    run_batch(
+    _ = run_batch(
         positions=harness.positions,
         current_versions=current_moved,
         baseline=None,

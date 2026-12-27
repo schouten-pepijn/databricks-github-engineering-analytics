@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import UTC, datetime
-from typing import ClassVar
+from typing import ClassVar, final
 
 import pyspark.sql.functions as F
 from delta.tables import DeltaTable
@@ -24,6 +24,7 @@ from github_engineering_analytics.common.delta_contracts import (
 )
 
 
+@final
 class DeltaCdfConsumerPositionRepository:
     """Remember up to which Delta version each consumer has processed a table.
 

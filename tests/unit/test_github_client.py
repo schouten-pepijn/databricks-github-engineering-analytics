@@ -91,7 +91,7 @@ def test_iter_issues_passes_watermark_as_since(
         tzinfo=UTC,
     )
 
-    list(
+    _ = list(
         client.iter_issues(
             owner="delta-io",
             repository="delta",
@@ -124,7 +124,7 @@ def test_iter_issues_normalizes_since_to_utc(
         tzinfo=timezone(timedelta(hours=2)),
     )
 
-    list(
+    _ = list(
         client.iter_issues(
             owner="delta-io",
             repository="delta",
@@ -144,7 +144,7 @@ def test_iter_issues_rejects_naive_since(
     client.session.request = request_mock
 
     with pytest.raises(ValueError, match="timezone-aware"):
-        list(
+        _ = list(
             client.iter_issues(
                 owner="delta-io",
                 repository="delta",
@@ -294,7 +294,7 @@ def test_request_does_not_retry_non_retryable_error(
         GitHubApiError,
         match="404",
     ):
-        client._request(
+        _ = client._request(
             "GET",
             "https://api.github.com/test",
         )
@@ -379,7 +379,7 @@ def test_request_exhausts_retries_on_rate_limit(
     client.session.request = request_mock
 
     with pytest.raises(GitHubRateLimitError):
-        client._request(
+        _ = client._request(
             "GET",
             "https://api.github.com/test",
         )
@@ -402,7 +402,7 @@ def test_rate_limit_uses_retry_after_header(
     client.session.request = request_mock
 
     with pytest.raises(GitHubRateLimitError) as exc_info:
-        client._request_once(
+        _ = client._request_once(
             "GET",
             "https://api.github.com/test",
         )
@@ -432,7 +432,7 @@ def test_rate_limit_uses_reset_timestamp(
         ),
         pytest.raises(GitHubRateLimitError) as exc_info,
     ):
-        client._request_once(
+        _ = client._request_once(
             "GET",
             "https://api.github.com/test",
         )
@@ -456,7 +456,7 @@ def test_retry_after_takes_precedence_over_reset_timestamp(
     client.session.request = request_mock
 
     with pytest.raises(GitHubRateLimitError) as exc_info:
-        client._request_once(
+        _ = client._request_once(
             "GET",
             "https://api.github.com/test",
         )
@@ -486,7 +486,7 @@ def test_invalid_retry_after_falls_back_to_reset_timestamp(
         ),
         pytest.raises(GitHubRateLimitError) as exc_info,
     ):
-        client._request_once(
+        _ = client._request_once(
             "GET",
             "https://api.github.com/test",
         )
@@ -504,7 +504,7 @@ def test_iter_issues_rejects_invalid_per_page(
         ValueError,
         match="per_page must be between 1 and 100",
     ):
-        list(
+        _ = list(
             client.iter_issues(
                 owner="delta-io",
                 repository="delta",
@@ -530,7 +530,7 @@ def test_iter_issues_rejects_unexpected_response_shape(
         GitHubApiError,
         match="Expected GitHub API response",
     ):
-        list(
+        _ = list(
             client.iter_issues(
                 owner="delta-io",
                 repository="delta",

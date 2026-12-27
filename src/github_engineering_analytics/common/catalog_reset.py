@@ -102,7 +102,7 @@ def reset_catalog(
 
         # TRUNCATE removes every row but keeps the table and its Delta history, so
         # time travel to older versions still works until the retention window ends.
-        spark.sql(f"TRUNCATE TABLE {quote_multipart_identifier(table_name)}")
+        _ = spark.sql(f"TRUNCATE TABLE {quote_multipart_identifier(table_name)}")
         truncated_tables.append(table_name)
         logger.bind(catalog=catalog, table_name=table_name).info(
             "Truncated table during catalog reset."
@@ -162,7 +162,7 @@ def _run_cli(
     ] = False,
 ) -> None:
     """Map explicit CLI options onto the confirmed-catalog reset boundary."""
-    main(
+    _ = main(
         catalog_environment_variable=catalog_environment_variable,
         confirmation_environment_variable=confirmation_environment_variable,
         include_all=include_all,
@@ -194,14 +194,14 @@ def _require_confirmed_catalog(
     if not catalog:
         raise ValueError(f"{catalog_environment_variable} is required.")
 
-    _require_single_identifier(catalog, catalog_environment_variable)
+    _ = _require_single_identifier(catalog, catalog_environment_variable)
 
     # Two-key safety: the catalog name has to be typed twice, as the target and
     # as the confirmation. A stale shell variable then cannot reset the wrong one.
     if confirmation != catalog:
         raise ValueError(
             f"Set {confirmation_environment_variable} exactly to "
-            f"{catalog_environment_variable} before resetting catalog data."
+            + f"{catalog_environment_variable} before resetting catalog data."
         )
 
     return catalog

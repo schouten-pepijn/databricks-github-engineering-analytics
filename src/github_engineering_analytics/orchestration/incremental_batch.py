@@ -77,7 +77,7 @@ def plan_ranges(
         if set(stored) != set(current):
             raise ValueError(
                 f"stored positions {sorted(stored)} do not match tables "
-                f"{sorted(current)}"
+                + f"{sorted(current)}"
             )
         starts = dict(stored)
     elif baseline is not None:

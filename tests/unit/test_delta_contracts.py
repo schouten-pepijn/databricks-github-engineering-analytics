@@ -61,7 +61,7 @@ def test_quote_multipart_identifier_quotes_each_part(
 def test_quote_multipart_identifier_rejects_empty_parts(identifier: str) -> None:
     """Reject an ambiguous multipart identifier before composing SQL."""
     with pytest.raises(ValueError, match="Invalid multipart identifier"):
-        quote_multipart_identifier(identifier)
+        _ = quote_multipart_identifier(identifier)
 
 
 def make_spark_with_property(value: str) -> Mock:
@@ -86,7 +86,7 @@ def test_ensure_change_data_feed_switches_it_on_when_the_property_is_missing() -
     # A missing property does not read back as empty: Delta returns a sentence.
     spark = make_spark_with_property(
         "Table test_catalog.silver.github_issues does not have property: "
-        "delta.enableChangeDataFeed"
+        + "delta.enableChangeDataFeed"
     )
 
     ensure_change_data_feed(spark, "test_catalog.silver.github_issues")

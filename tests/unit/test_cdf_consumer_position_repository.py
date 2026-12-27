@@ -84,7 +84,7 @@ def test_a_duplicate_key_is_an_error() -> None:
     ]
 
     with pytest.raises(RuntimeError, match="logical key"):
-        make_repository(spark).get_positions("gold_candidate")
+        _ = make_repository(spark).get_positions("gold_candidate")
 
 
 @pytest.mark.parametrize(
