@@ -536,3 +536,33 @@ def test_iter_issues_rejects_unexpected_response_shape(
                 repository="delta",
             )
         )
+
+
+@pytest.mark.parametrize("status", [200, 301])
+def test_issue_status_returns_the_status_without_following_redirects(
+    client: GitHubClient, status: int
+) -> None:
+    request_mock = Mock(return_value=make_response(status))
+    client.session.request = request_mock
+
+    assert client.issue_status("o", "r", 7) == status
+    assert request_mock.call_args.kwargs["allow_redirects"] is False
+    assert request_mock.call_args.kwargs["url"].endswith("/repos/o/r/issues/7")
+
+
+@pytest.mark.parametrize("status", [404, 410])
+def test_issue_status_reports_a_missing_issue(
+    client: GitHubClient, status: int
+) -> None:
+    client.session.request = Mock(return_value=make_response(status))
+
+    assert client.issue_status("o", "r", 7) == status
+
+
+def test_issue_status_does_not_hide_an_authentication_error(
+    client: GitHubClient,
+) -> None:
+    client.session.request = Mock(return_value=make_response(401))
+
+    with pytest.raises(GitHubApiError):
+        _ = client.issue_status("o", "r", 7)

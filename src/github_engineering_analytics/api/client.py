@@ -21,6 +21,11 @@ from tenacity.wait import wait_base
 class GitHubApiError(RuntimeError):
     """Base exception for GitHub API errors."""
 
+    def __init__(self, message: str, status_code: int | None = None) -> None:
+        """Keep the HTTP status, for callers that expect some failures."""
+        super().__init__(message)
+        self.status_code: int | None = status_code
+
 
 class GitHubRetryableError(GitHubApiError):
     """Base exception for retryable GitHub API errors."""
@@ -196,7 +201,8 @@ class GitHubClient:
         # configuration problem. It is not retried.
         if not response.ok:
             raise GitHubApiError(
-                f"GitHub API request failed: {response.status_code} {response.text}"
+                f"GitHub API request failed: {response.status_code} {response.text}",
+                status_code=response.status_code,
             )
 
         return response
@@ -251,12 +257,28 @@ class GitHubClient:
         # No usable header: the caller falls back to exponential backoff.
         return None
 
+    def issue_status(self, owner: str, repository: str, number: int) -> int:
+        """Return the HTTP status of one Issue, without following a redirect.
+
+        A redirect is the interesting answer: following it would make a moved
+        Issue look like one that is still here.
+        """
+        url = f"{self.BASE_URL}/repos/{owner}/{repository}/issues/{number}"
+        try:
+            response = self._request(method="GET", url=url, allow_redirects=False)
+        except GitHubApiError as error:
+            if error.status_code in (404, 410):
+                return error.status_code
+            raise
+        return response.status_code
+
     def iter_issues(
         self,
         owner: str,
         repository: str,
         since: datetime | None = None,
         per_page: int = 100,
+        sort: str = "updated",
     ) -> Iterator[dict[str, object]]:
         """Iterate over every issue record updated on or after ``since``.
 
@@ -274,7 +296,7 @@ class GitHubClient:
         # pagination does not skip records.
         params: dict[str, str | int] = {
             "state": "all",
-            "sort": "updated",
+            "sort": sort,
             "direction": "asc",
             "per_page": per_page,
             "page": 1,
