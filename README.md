@@ -62,6 +62,7 @@ Optional and not part of the real pipeline. They build on the first edition.
 | [Extension 1: Change Data Feed](docs/extensions/01-change-data-feed.md) | How to find only the Issues that changed between two Delta versions, the rules that are easy to get wrong, and what is not done yet. |
 | [Extension 2: Incremental Gold candidate](docs/extensions/02-incremental-gold-candidate.md) | Building only the changed Issues in a TEST job, proving the result equals a full build, and moving the consumer positions last. |
 | [Extension 3: Auto Loader](docs/extensions/03-auto-loader.md) | Loading landed JSON files into a scratch table: exactly once, schema evolution, and what a checkpoint reset does. |
+| [Extension 4: Lakeflow AUTO CDC](docs/extensions/04-lakeflow-auto-cdc.md) | Building the Silver Issues table declaratively and comparing it with the hand-written `MERGE`. |
 
 ## Where things live
 
@@ -141,20 +142,23 @@ These were added after `v1.0.0` or are not part of it.
   ([details](docs/extensions/02-incremental-gold-candidate.md)). Nothing serves
   the candidate: the real Gold tables are still built in full.
 - **Auto Loader**: a manual TEST job loads JSON files, exported from Bronze, into a
-  scratch table ([details](docs/extensions/03-auto-loader.md)). Nothing reads it.
-- **Planned, not built:** a Lakeflow comparison, a Databricks SQL dashboard, and
-  proving snapshots against a real backlog change.
+  scratch table ([details](docs/extensions/03-auto-loader.md)).
+- **Lakeflow AUTO CDC**: a TEST pipeline builds the Issues table from that scratch
+  table and matches the hand-written Silver
+  ([details](docs/extensions/04-lakeflow-auto-cdc.md)).
+- **Planned, not built:** a Databricks SQL dashboard, and proving snapshots
+  against a real backlog change.
 
 ### Roadmap after v1.0.0
 
 This is a learning project, so the order follows what each step teaches about
 Databricks, not what a production system would need first. The incremental Gold
-job (above) is the first addition and shipped in `v1.1.0`. Step 1 is done.
+job (above) is the first addition and shipped in `v1.1.0`. Steps 1 and 2 are done.
 
 | # | Step | What it teaches |
 |---|---|---|
 | 1 | **Auto Loader ingestion** (done, [Extension 3](docs/extensions/03-auto-loader.md)) | Structured Streaming, `availableNow` triggers, checkpoints, schema evolution, managed volumes. |
-| 2 | **Lakeflow AUTO CDC comparison** | Declarative pipelines against the hand-written Silver MERGE, on the same data. |
+| 2 | **Lakeflow AUTO CDC comparison** (done, [Extension 4](docs/extensions/04-lakeflow-auto-cdc.md)) | Declarative pipelines against the hand-written Silver MERGE, on the same data. |
 | 3 | **Performance and cost measurement** | Reading Spark plans, Delta file health, query history and billing. Full against incremental Gold first; all three implementations at the end. |
 | 4 | **Deletions at the source** | How a hard delete reaches Silver, the change feed and Gold. |
 | 5 | **Schedules, alerts and orchestration** | Job triggers, failure notifications, and one parent job that runs the full load and then the batch. |

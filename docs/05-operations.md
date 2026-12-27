@@ -95,6 +95,11 @@ All jobs are defined in [`resources/`](../resources) and deployed together.
 | `[TEST] GitHub incremental Gold batch` (`github_incremental_batch`) | Extension: merges changed Issues into a candidate and compares it with a full build. | `databricks bundle run -t test github_incremental_batch` (the first run needs [baseline parameters](extensions/02-incremental-gold-candidate.md#run-it-yourself)) |
 | `[TEST] GitHub Auto Loader ingest` (`github_autoloader_ingest`) | Extension: loads new landed files into a scratch table. | `databricks bundle run -t test github_autoloader_ingest` (see [Auto Loader](extensions/03-auto-loader.md)) |
 
+There is one pipeline as well, `[TEST] GitHub Lakeflow issues`
+(`github_lakeflow_issues`), started with
+`databricks bundle run -t test github_lakeflow_issues`; see
+[Lakeflow AUTO CDC](extensions/04-lakeflow-auto-cdc.md).
+
 The replay and snapshot jobs have **empty default parameters on purpose**: a
 forgotten value fails immediately instead of reading the wrong data.
 
@@ -173,9 +178,9 @@ name**. After a reset, ids written in notes or earlier output (manifests, runs)
 no longer exist as rows, and the next pipeline run is a full load again.
 
 A reset also leaves the **extension scratch schemas** alone
-(`github_analytics_s5_*` of the incremental batch and
+(`github_analytics_s5_*` of the incremental batch,
 `github_analytics_s6_landing` of Auto Loader, with its volume, files and
-checkpoint). Remove them by exact name. After a reset their positions, landed
+checkpoint, and `github_analytics_s7_lakeflow` of the pipeline). Remove them by exact name. After a reset their positions, landed
 files and checkpoint still describe the old data.
 
 ## Troubleshooting

@@ -98,7 +98,8 @@ other than the default loads every file again.
 
 - **No comparison with Bronze row by row.** Counts and ids were checked, not every
   column.
-- **Nothing reads the table.** It does not feed Silver.
+- **It does not feed the real Silver.** Only the
+  [Lakeflow comparison](04-lakeflow-auto-cdc.md) reads the table.
 - **The export is a script**, not a job, and runs through Databricks Connect.
 - **A changed type** (for example a number that becomes text) was not tried.
 - **TEST only.** Neither DEV nor PROD was run.
