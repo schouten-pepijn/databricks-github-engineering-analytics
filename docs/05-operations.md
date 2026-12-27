@@ -93,6 +93,7 @@ All jobs are defined in [`resources/`](../resources) and deployed together.
 | `[TEST] GitHub Silver replay` (`github_silver_replay`) | Replays a manifest into isolated Silver tables. | `task replay:silver:test -- manifest_id=<id>,execution_id=<new id>` |
 | `[TEST] GitHub daily snapshot` (`github_daily_snapshot`) | Builds the daily snapshot models for a manifest and date range. | `databricks bundle run -t test github_daily_snapshot --params manifest_id=<id>,start_date=<date>,end_date=<date>` |
 | `[TEST] GitHub incremental Gold batch` (`github_incremental_batch`) | Extension: merges changed Issues into a candidate and compares it with a full build. | `databricks bundle run -t test github_incremental_batch` (the first run needs [baseline parameters](extensions/02-incremental-gold-candidate.md#run-it-yourself)) |
+| `[TEST] GitHub Auto Loader ingest` (`github_autoloader_ingest`) | Extension: loads new landed files into a scratch table. | `databricks bundle run -t test github_autoloader_ingest` (see [Auto Loader](extensions/03-auto-loader.md)) |
 
 The replay and snapshot jobs have **empty default parameters on purpose**: a
 forgotten value fails immediately instead of reading the wrong data.
