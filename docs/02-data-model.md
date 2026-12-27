@@ -114,6 +114,16 @@ Two things to notice:
 
 The underscore marks *our* bookkeeping columns, as opposed to GitHub's data.
 
+### `github_issue_removals`
+
+- **Purpose:** evidence that GitHub no longer has an issue.
+- **Grain:** one row per confirmed removal of one issue. Append only.
+- **Written by:** the manual removals job (see
+  [Removed Issues](extensions/05-removed-issues.md)).
+
+Columns: the issue keys, `issue_number`, `status` (404 or 410), `observed_at`
+and `run_id`.
+
 ## Silver
 
 Silver reads the Bronze rows of **one run** and merges them into four tables.
@@ -137,6 +147,7 @@ changed that row. That is the lineage back to Bronze.
 | `author_user_id` | Who opened it. The id, not the login, because logins can change. |
 | `created_at`, `updated_at`, `closed_at` | Timestamps in UTC; `closed_at` is null while open. |
 | `source_run_id` | The run that last wrote this row. |
+| `deleted_at`, `removal_reason` | Set when GitHub no longer has the issue; null while it is live. The row is never deleted. |
 
 ### `github_users`
 
@@ -319,7 +330,7 @@ The keys use the same formulas as Gold, so a snapshot row joins to `fact_issue`,
 
 | Question | Table |
 |---|---|
-| How many issues are open **right now**? | `gold.fact_issue` where `state = 'open'` |
+| How many issues are open **right now**? | `gold.fact_issue` where `state = 'open'` and `deleted_at is null` |
 | Who opened the most issues? | `fact_issue` joined to `dim_user` |
 | How many issues did each label get? | `bridge_issue_label` joined to `dim_label` |
 | How many issues were created per month? | `fact_issue` joined to `dim_date` on `created_date_key` |

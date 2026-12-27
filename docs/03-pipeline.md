@@ -47,7 +47,8 @@ In order:
 4. **Extract from GitHub** and **append to Bronze**. The GitHub token comes from
    a Databricks secret scope; the token never appears in configuration.
 5. **Update Silver** from the Bronze rows of *this run only*, in a fixed order:
-   issues, users, labels, then issue-labels. The relationship table comes last
+   issues, users, labels, then issue-labels. After the issues merge, recorded
+   [removals](extensions/05-removed-issues.md) are applied to all issues. The relationship table comes last
    because it refers to issues and labels.
 6. **Record the candidate watermark** on the run row. The status stays `running`.
 

@@ -63,6 +63,7 @@ Optional and not part of the real pipeline. They build on the first edition.
 | [Extension 2: Incremental Gold candidate](docs/extensions/02-incremental-gold-candidate.md) | Building only the changed Issues in a TEST job, proving the result equals a full build, and moving the consumer positions last. |
 | [Extension 3: Auto Loader](docs/extensions/03-auto-loader.md) | Loading landed JSON files into a scratch table: exactly once, schema evolution, and what a checkpoint reset does. |
 | [Extension 4: Lakeflow AUTO CDC](docs/extensions/04-lakeflow-auto-cdc.md) | Building the Silver Issues table declaratively and comparing it with the hand-written `MERGE`. |
+| [Extension 5: Removed Issues](docs/extensions/05-removed-issues.md) | Finding Issues that GitHub no longer has and marking them, from Bronze evidence to Gold. |
 
 ## Where things live
 
@@ -146,6 +147,9 @@ These were added after `v1.0.0` or are not part of it.
 - **Lakeflow AUTO CDC**: a TEST pipeline builds the Issues table from that scratch
   table and matches the hand-written Silver
   ([details](docs/extensions/04-lakeflow-auto-cdc.md)).
+- **Removed Issues**: a TEST job records Issues that GitHub no longer has; the
+  full load marks them and `fact_issue` shows `deleted_at`
+  ([details](docs/extensions/05-removed-issues.md)).
 - **Planned, not built:** a Databricks SQL dashboard, and proving snapshots
   against a real backlog change.
 
@@ -153,14 +157,14 @@ These were added after `v1.0.0` or are not part of it.
 
 This is a learning project, so the order follows what each step teaches about
 Databricks, not what a production system would need first. The incremental Gold
-job (above) is the first addition and shipped in `v1.1.0`. Steps 1 and 2 are done.
+job (above) is the first addition and shipped in `v1.1.0`. Steps 1, 2 and 4 are done.
 
 | # | Step | What it teaches |
 |---|---|---|
 | 1 | **Auto Loader ingestion** (done, [Extension 3](docs/extensions/03-auto-loader.md)) | Structured Streaming, `availableNow` triggers, checkpoints, schema evolution, managed volumes. |
 | 2 | **Lakeflow AUTO CDC comparison** (done, [Extension 4](docs/extensions/04-lakeflow-auto-cdc.md)) | Declarative pipelines against the hand-written Silver MERGE, on the same data. |
 | 3 | **Performance and cost measurement** | Reading Spark plans, Delta file health, query history and billing. Full against incremental Gold first; all three implementations at the end. |
-| 4 | **Deletions at the source** | How a hard delete reaches Silver, the change feed and Gold. |
+| 4 | **Deletions at the source** (done, [Extension 5](docs/extensions/05-removed-issues.md)) | How a hard delete reaches Silver, the change feed and Gold. |
 | 5 | **Schedules, alerts and orchestration** | Job triggers, failure notifications, and one parent job that runs the full load and then the batch. |
 | 6 | **Databricks SQL dashboard** | AI/BI dashboards as code in the bundle. |
 | 7 | **Cleanup after failed batch runs** | Job failure handling. |
