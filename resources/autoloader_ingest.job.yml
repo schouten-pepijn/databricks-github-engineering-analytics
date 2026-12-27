@@ -9,6 +9,11 @@ resources:
       # Two streams must never share one checkpoint.
       max_concurrent_runs: 1
 
+      # Only the checkpoint reset proof passes another name.
+      parameters:
+        - name: checkpoint_name
+          default: checkpoint
+
       tasks:
         - task_key: ingest
           environment_key: python

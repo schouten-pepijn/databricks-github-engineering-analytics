@@ -67,3 +67,21 @@ def test_the_cli_passes_the_catalog(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert result.exit_code == 0, result.output
     assert ingest.call_args.kwargs["catalog"] == CATALOG
+
+
+def test_another_checkpoint_name_changes_only_the_checkpoint() -> None:
+    default = module.paths_for(CATALOG)
+    reset = module.paths_for(CATALOG, "checkpoint_reset")
+
+    assert reset.checkpoint == f"{VOLUME}/_state/issues/checkpoint_reset"
+    assert (reset.source, reset.schema, reset.table) == (
+        default.source,
+        default.schema,
+        default.table,
+    )
+
+
+@pytest.mark.parametrize("name", ["", "../schema", "A", "x" * 41])
+def test_a_bad_checkpoint_name_is_refused(name: str) -> None:
+    with pytest.raises(ValueError, match="checkpoint_name"):
+        module.paths_for(CATALOG, name)

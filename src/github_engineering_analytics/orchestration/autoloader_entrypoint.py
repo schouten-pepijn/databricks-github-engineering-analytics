@@ -7,7 +7,10 @@ from typing import Annotated
 import typer
 from pyspark.sql import SparkSession
 
-from github_engineering_analytics.bronze.autoloader_ingest import ingest_landing
+from github_engineering_analytics.bronze.autoloader_ingest import (
+    DEFAULT_CHECKPOINT,
+    ingest_landing,
+)
 
 app = typer.Typer(
     add_completion=False,
@@ -21,9 +24,19 @@ def _get_or_create_spark() -> SparkSession:
 
 
 @app.callback(invoke_without_command=True)
-def _run_cli(catalog: Annotated[str, typer.Option()]) -> None:
-    """Map the wheel parameter onto the ingest call."""
-    table = ingest_landing(_get_or_create_spark(), catalog=catalog)
+def _run_cli(
+    catalog: Annotated[str, typer.Option()],
+    checkpoint_name: Annotated[
+        str, typer.Option("--checkpoint_name")
+    ] = DEFAULT_CHECKPOINT,
+) -> None:
+    """Map the wheel parameters onto the ingest call.
+
+    checkpoint_name is a job parameter, so it arrives with an underscore.
+    """
+    table = ingest_landing(
+        _get_or_create_spark(), catalog=catalog, checkpoint_name=checkpoint_name
+    )
     print("AUTOLOADER done:", table)
 
 
