@@ -7,6 +7,7 @@ exactly as it always did, so the defaults are pinned here.
 
 from pathlib import Path
 
+import pytest
 import yaml
 
 DBT = Path(__file__).parents[2] / "dbt"
@@ -52,3 +53,21 @@ def test_workset_source_defaults_to_a_scratch_schema() -> None:
 
     # The default must carry the scratch prefix, never a live schema name.
     assert "github_analytics_s5_" in workset["schema"]
+
+
+@pytest.mark.parametrize(
+    "model",
+    ["gold/fact_issue.sql", "gold_candidate/fact_issue_incremental.sql"],
+)
+def test_both_fact_models_end_with_the_removal_column(model: str) -> None:
+    """The comparison checks column order, and an appended column lands last."""
+    sql = (DBT / "models" / model).read_text(encoding="utf-8")
+    final_select = sql[sql.rindex("\nselect") : sql.rindex("\nfrom issues")]
+
+    assert final_select.rstrip().endswith("deleted_at")
+
+
+def test_the_candidate_appends_new_columns() -> None:
+    path = DBT / "models" / "gold_candidate" / "fact_issue_incremental.sql"
+
+    assert 'on_schema_change="append_new_columns"' in path.read_text(encoding="utf-8")

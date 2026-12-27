@@ -27,7 +27,8 @@ with issues as (
         created_at,
         updated_at,
         closed_at,
-        source_run_id
+        source_run_id,
+        deleted_at
     from {{ source("silver", "github_issues") }}
 )
 
@@ -68,5 +69,7 @@ select
     created_at,
     updated_at,
     closed_at,
-    source_run_id
+    source_run_id,
+    -- Set when GitHub no longer has the Issue. The row is kept; NULL means live.
+    deleted_at
 from issues

@@ -131,3 +131,9 @@ models:
         description: Python pipeline run that supplied the current Silver state.
         data_tests:
           - not_null
+
+      - name: deleted_at
+        description: >
+          When GitHub was found to no longer have the Issue (deleted or otherwise
+          removed). NULL for a live Issue. Filter on deleted_at IS NULL to count
+          only Issues that still exist.

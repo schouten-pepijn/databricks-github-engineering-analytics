@@ -1,8 +1,11 @@
+-- on_schema_change: without it dbt silently drops a column that the existing
+-- candidate table lacks, and the comparison would fail.
 {{
     config(
         materialized="incremental",
         incremental_strategy="merge",
         unique_key="issue_key",
+        on_schema_change="append_new_columns",
         tags=["candidate", "fact"],
     )
 }}
@@ -30,7 +33,8 @@ with issues as (
         created_at,
         updated_at,
         closed_at,
-        source_run_id
+        source_run_id,
+        deleted_at
     from {{ source("silver", "github_issues") }} as silver_issues
     {% if is_incremental() %}
     -- EXISTS on the full business key. Unlike a join it cannot multiply rows,
@@ -77,5 +81,7 @@ select
     created_at,
     updated_at,
     closed_at,
-    source_run_id
+    source_run_id,
+    -- Set when GitHub no longer has the Issue. The row is kept; NULL means live.
+    deleted_at
 from issues
