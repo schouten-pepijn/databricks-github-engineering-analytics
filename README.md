@@ -144,13 +144,24 @@ These were added after `v1.0.0` or are not part of it.
 
 ### Roadmap after v1.0.0
 
-1. **Incremental Gold (first addition).** The job runs on TEST and has merged real
-   changes, and a mismatch was shown to move no position. Still open: see a label
-   removal on real data, measure cost against the full build, clean up after failed runs,
-   and decide how to handle deletions at the source. Only then is switching the
-   real Gold tables over worth discussing.
-2. Then, in no fixed order: prove snapshots on a real backlog change, a small
-   Databricks SQL dashboard, Auto Loader ingestion, a Lakeflow comparison.
+This is a learning project, so the order follows what each step teaches about
+Databricks, not what a production system would need first. The incremental Gold
+job (above) is the first addition and shipped in `v1.1.0`.
+
+| # | Step | What it teaches |
+|---|---|---|
+| 1 | **Auto Loader ingestion** | Structured Streaming, `availableNow` triggers, checkpoints, schema evolution, managed volumes. |
+| 2 | **Lakeflow AUTO CDC comparison** | Declarative pipelines against the hand-written Silver MERGE, on the same data. |
+| 3 | **Performance and cost measurement** | Reading Spark plans, Delta file health, query history and billing. Full against incremental Gold first; all three implementations at the end. |
+| 4 | **Deletions at the source** | How a hard delete reaches Silver, the change feed and Gold. |
+| 5 | **Schedules, alerts and orchestration** | Job triggers, failure notifications, and one parent job that runs the full load and then the batch. |
+| 6 | **Databricks SQL dashboard** | AI/BI dashboards as code in the bundle. |
+| 7 | **Cleanup after failed batch runs** | Job failure handling. |
+| 8 | **Partial change in the incremental batch** | One Silver table moving without the other. |
+| 9 | **Real-data proofs** | Snapshots on a real backlog change and a removed label. They only need real changes, so keep running the pipeline. |
+
+Left out on purpose: switching the real Gold tables to incremental (only worth
+reconsidering if step 3 shows a clear gain) and a second source repository.
 
 ### Known limitations of the first edition
 
