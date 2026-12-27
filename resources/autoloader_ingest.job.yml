@@ -1,0 +1,30 @@
+resources:
+  jobs:
+    github_autoloader_ingest:
+      name: "[TEST] GitHub Auto Loader ingest"
+      description: >-
+        TEST only, started by hand. Loads new files from the landing volume into a
+        scratch Bronze table. Does not touch the real Bronze table or watermark.
+
+      # Two streams must never share one checkpoint.
+      max_concurrent_runs: 1
+
+      tasks:
+        - task_key: ingest
+          environment_key: python
+          # One retry on purpose: a new field stops the stream once, and the next
+          # attempt continues with the updated schema.
+          max_retries: 1
+          disable_auto_optimization: true
+          python_wheel_task:
+            package_name: github_engineering_analytics
+            entry_point: github-engineering-analytics-autoloader-ingest
+            named_parameters:
+              catalog: ${var.catalog}
+
+      environments:
+        - environment_key: python
+          spec:
+            environment_version: "3"
+            dependencies:
+              - ../dist/*.whl
