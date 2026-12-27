@@ -67,8 +67,8 @@ Two things in the resulting table are easy to miss:
 | Checkpoint reset | the job with a new checkpoint name | **14,470 rows, 7,235 distinct**: every file loaded again |
 
 After the last proof the table was restored to its state before it
-(`RESTORE TABLE ... TO VERSION AS OF`). The job was not run again after the
-restore. The invented row (`issue_id = -1`,
+(`RESTORE TABLE ... TO VERSION AS OF`). A later run of the job loaded only the two new files, with no
+duplicates, so the original checkpoint stayed valid. The invented row (`issue_id = -1`,
 `_run_id = 'invented-schema-probe'`) is still in the table and the volume.
 
 ### The lesson of the reset
