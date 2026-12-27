@@ -40,17 +40,17 @@ class DeltaBatchInputRepository:
 
     def ensure_table(self) -> None:
         """Create the control schema and Delta table when they are absent."""
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE SCHEMA IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._schema_name)}"
+            + f"{quote_multipart_identifier(self._schema_name)}"
         )
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE TABLE IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._table_name)} ("
-            "run_id STRING NOT NULL, "
-            "source_table STRING NOT NULL, "
-            "version BIGINT NOT NULL"
-            ") USING DELTA"
+            + f"{quote_multipart_identifier(self._table_name)} ("
+            + "run_id STRING NOT NULL, "
+            + "source_table STRING NOT NULL, "
+            + "version BIGINT NOT NULL"
+            + ") USING DELTA"
         )
 
     def save(self, run_id: str, versions: Mapping[str, int]) -> None:
@@ -75,7 +75,7 @@ class DeltaBatchInputRepository:
             .merge(
                 source.alias("source"),
                 "target.run_id = source.run_id "
-                "AND target.source_table = source.source_table",
+                + "AND target.source_table = source.source_table",
             )
             .whenNotMatchedInsertAll()
             .execute()

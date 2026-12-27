@@ -397,7 +397,7 @@ class DeltaPipelineRunRepository:
         if value is None or overlap is None:
             raise RuntimeError(
                 "Pipeline run has an incomplete watermark: "
-                f"{value_key}={value!r}, {overlap_key}={overlap!r}"
+                + f"{value_key}={value!r}, {overlap_key}={overlap!r}"
             )
 
         if not isinstance(overlap, int):
@@ -457,5 +457,5 @@ class DeltaPipelineRunRepository:
         if status != PipelineRunStatus.RUNNING.value:
             raise ValueError(
                 "Pipeline run must be running before it can finish: "
-                f"run_id={run_id!r}, status={status!r}"
+                + f"run_id={run_id!r}, status={status!r}"
             )

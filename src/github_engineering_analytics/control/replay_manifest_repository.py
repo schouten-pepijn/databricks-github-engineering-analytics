@@ -67,12 +67,12 @@ class DeltaReplayManifestRepository:
         require_utc_spark_session(
             self._spark, operation="reading or writing replay manifest table"
         )
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE SCHEMA IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._schema_name)}"
+            + f"{quote_multipart_identifier(self._schema_name)}"
         )
 
-        self._spark.sql(f"""
+        _ = self._spark.sql(f"""
             CREATE TABLE IF NOT EXISTS
             {quote_multipart_identifier(self._table_name)}
             (
@@ -133,8 +133,8 @@ class DeltaReplayManifestRepository:
         if stored != manifest:
             raise ValueError(
                 f"Manifest {manifest.manifest_id} "
-                "already exists with different content: "
-                f"{stored} vs {manifest}"
+                + "already exists with different content: "
+                + f"{stored} vs {manifest}"
             )
 
     def get(self, manifest_id: str) -> ReplayManifest:

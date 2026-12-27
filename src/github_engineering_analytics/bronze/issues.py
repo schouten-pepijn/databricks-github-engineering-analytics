@@ -216,17 +216,17 @@ class DeltaBronzeIssueWriter:
         # NOT NULL columns make Delta reject an incomplete row at write time.
         # Only _request_watermark may be empty: a full load has no watermark.
         # Keep this in sync with _ROW_SCHEMA above.
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE TABLE IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._table_name)} ("
-            "repository_owner STRING NOT NULL, "
-            "repository_name STRING NOT NULL, "
-            "issue_id BIGINT NOT NULL, "
-            "source_updated_at TIMESTAMP NOT NULL, "
-            "raw_json STRING NOT NULL, "
-            "_run_id STRING NOT NULL, "
-            "_ingested_at TIMESTAMP NOT NULL, "
-            "_request_watermark TIMESTAMP, "
-            "_page_or_batch_reference STRING NOT NULL"
-            ") USING DELTA"
+            + f"{quote_multipart_identifier(self._table_name)} ("
+            + "repository_owner STRING NOT NULL, "
+            + "repository_name STRING NOT NULL, "
+            + "issue_id BIGINT NOT NULL, "
+            + "source_updated_at TIMESTAMP NOT NULL, "
+            + "raw_json STRING NOT NULL, "
+            + "_run_id STRING NOT NULL, "
+            + "_ingested_at TIMESTAMP NOT NULL, "
+            + "_request_watermark TIMESTAMP, "
+            + "_page_or_batch_reference STRING NOT NULL"
+            + ") USING DELTA"
         )

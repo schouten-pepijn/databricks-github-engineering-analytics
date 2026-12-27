@@ -49,7 +49,7 @@ def paths_for(
     Another checkpoint name starts a stream that remembers nothing: it loads
     every file again into the same table. Only for the checkpoint reset proof.
     """
-    require_test_catalog(catalog)
+    _ = require_test_catalog(catalog)
     if not _CHECKPOINT_NAME.fullmatch(checkpoint_name):
         raise ValueError("checkpoint_name must be 1-40 lowercase letters, digits or _")
     volume = f"/Volumes/{catalog}/{LANDING_SCHEMA}/{LANDING_VOLUME}"
@@ -88,5 +88,5 @@ def ingest_landing(
         .trigger(availableNow=True)
         .toTable(quote_multipart_identifier(paths.table))
     )
-    query.awaitTermination()
+    _ = query.awaitTermination()
     return paths.table

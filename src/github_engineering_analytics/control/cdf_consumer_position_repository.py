@@ -55,19 +55,19 @@ class DeltaCdfConsumerPositionRepository:
 
     def ensure_table(self) -> None:
         """Create the control schema and Delta table when they are absent."""
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE SCHEMA IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._schema_name)}"
+            + f"{quote_multipart_identifier(self._schema_name)}"
         )
-        self._spark.sql(
+        _ = self._spark.sql(
             "CREATE TABLE IF NOT EXISTS "
-            f"{quote_multipart_identifier(self._table_name)} ("
-            "consumer_name STRING NOT NULL, "
-            "source_table STRING NOT NULL, "
-            "last_version BIGINT NOT NULL, "
-            "last_run_id STRING NOT NULL, "
-            "updated_at TIMESTAMP NOT NULL"
-            ") USING DELTA"
+            + f"{quote_multipart_identifier(self._table_name)} ("
+            + "consumer_name STRING NOT NULL, "
+            + "source_table STRING NOT NULL, "
+            + "last_version BIGINT NOT NULL, "
+            + "last_run_id STRING NOT NULL, "
+            + "updated_at TIMESTAMP NOT NULL"
+            + ") USING DELTA"
         )
 
     def get_positions(self, consumer_name: str) -> dict[str, int]:
@@ -87,7 +87,7 @@ class DeltaCdfConsumerPositionRepository:
         if len(positions) != len(rows):
             raise RuntimeError(
                 "Position table violates its logical key for "
-                f"consumer_name={consumer_name!r}"
+                + f"consumer_name={consumer_name!r}"
             )
         return positions
 
@@ -135,7 +135,7 @@ class DeltaCdfConsumerPositionRepository:
             .merge(
                 source.alias("source"),
                 "target.consumer_name = source.consumer_name "
-                "AND target.source_table = source.source_table",
+                + "AND target.source_table = source.source_table",
             )
             # ">=": committing the same version again is a harmless retry, while
             # an older version matches no rule, so a position never goes back.

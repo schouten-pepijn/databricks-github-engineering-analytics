@@ -48,7 +48,7 @@ def read_manifest_input(
     except PySparkException as exc:
         raise ManifestInputUnavailableError(
             f"Bronze input for manifest {manifest.manifest_id!r} is unavailable: "
-            f"{manifest.bronze_table} version {manifest.bronze_version}"
+            + f"{manifest.bronze_table} version {manifest.bronze_version}"
         ) from exc
 
     # Every run must contribute at least one row to the manifest's input.
@@ -56,8 +56,8 @@ def read_manifest_input(
     if missing:
         raise ManifestInputUnavailableError(
             f"Bronze input for manifest {manifest.manifest_id!r} is missing "
-            f"rows from runs {missing}: {manifest.bronze_table} version "
-            f"{manifest.bronze_version}"
+            + f"rows from runs {missing}: {manifest.bronze_table} version "
+            + f"{manifest.bronze_version}"
         )
 
     return selected
