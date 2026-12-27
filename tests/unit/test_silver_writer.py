@@ -5,6 +5,7 @@ import pytest
 
 from github_engineering_analytics.common.config import PipelineConfig
 from github_engineering_analytics.silver.issues import (
+    REMOVAL_COLUMNS,
     DeltaSilverIssueWriter,
     SilverIssue,
 )
@@ -76,7 +77,8 @@ def make_dataframe_source() -> Mock:
 def test_ensure_table_creates_silver_schema_and_issue_table() -> None:
     spark, writer = make_writer()
     spark.table.return_value.columns = [
-        field.name for field in DeltaSilverIssueWriter._ROW_SCHEMA
+        *(field.name for field in DeltaSilverIssueWriter._ROW_SCHEMA),
+        *REMOVAL_COLUMNS,
     ]
 
     writer.ensure_table()
@@ -107,7 +109,7 @@ def test_ensure_table_adds_author_user_id_to_an_existing_table() -> None:
         field.name
         for field in DeltaSilverIssueWriter._ROW_SCHEMA
         if field.name != "author_user_id"
-    ]
+    ] + list(REMOVAL_COLUMNS)
 
     writer.ensure_table()
 
@@ -329,7 +331,8 @@ def test_upsert_dataframe_merges_a_validated_source(
 def test_ensure_table_switches_the_change_feed_on(feed: Mock) -> None:
     spark, writer = make_writer()
     spark.table.return_value.columns = [
-        field.name for field in DeltaSilverIssueWriter._ROW_SCHEMA
+        *(field.name for field in DeltaSilverIssueWriter._ROW_SCHEMA),
+        *REMOVAL_COLUMNS,
     ]
 
     writer.ensure_table()
@@ -340,3 +343,34 @@ def test_ensure_table_switches_the_change_feed_on(feed: Mock) -> None:
     feed.assert_called_once_with(
         spark, "test_catalog.github_analytics_silver.github_issues"
     )
+
+
+def test_ensure_table_adds_the_removal_columns_to_an_existing_table() -> None:
+    spark, writer = make_writer()
+    spark.table.return_value.columns = [
+        field.name for field in DeltaSilverIssueWriter._ROW_SCHEMA
+    ]
+
+    writer.ensure_table()
+
+    assert spark.sql.call_args_list[2].args[0] == (
+        "ALTER TABLE `test_catalog`.`github_analytics_silver`.`github_issues` "
+        "ADD COLUMNS (deleted_at TIMESTAMP, removal_reason STRING)"
+    )
+
+
+def test_apply_removals_marks_and_restores_from_bronze_alone() -> None:
+    spark, writer = make_writer()
+
+    writer.apply_removals(removals_table="c.b.removals", observations_table="c.b.raw")
+
+    statement = spark.sql.call_args.args[0]
+    assert statement.startswith("MERGE INTO ")
+    assert "`c`.`b`.`removals`" in statement
+    assert "`c`.`b`.`raw`" in statement
+    # Removed only when the removal is newer than the newest sighting.
+    assert "r.removed_at > o.seen_at THEN r.removed_at END AS deleted_at" in statement
+    # Unchanged rows are left alone, and no row is ever deleted or inserted.
+    assert "NOT (target.deleted_at <=> source.deleted_at)" in statement
+    assert "DELETE" not in statement
+    assert "INSERT" not in statement

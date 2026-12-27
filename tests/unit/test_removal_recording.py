@@ -31,12 +31,15 @@ class Fakes:
         known: int = 1000,
     ) -> None:
         self.spark = Mock()
-        query = self.spark.table.return_value.where.return_value.where.return_value
+        silver = self.spark.table.return_value
+        silver.columns = ["issue_id", "issue_number"]
+        query = silver.where.return_value.where.return_value
         query.select.return_value.collect.return_value = [
             {"issue_id": i, "issue_number": i * 10} for i in range(1, known + 1)
         ]
         report = RemovalReport(known, known, 0, suspects)
-        monkeypatch.setattr(module, "build_report", Mock(return_value=report))
+        self.build_report = Mock(return_value=report)
+        monkeypatch.setattr(module, "build_report", self.build_report)
         self.writer = Mock()
         self.writer.removed_ids.return_value = removed or set()
         monkeypatch.setattr(
@@ -146,3 +149,20 @@ def test_the_cli_reads_the_token_from_the_secret_scope(
     assert result.exit_code == 0, result.output
     assert token.call_args.kwargs["settings"].github_token_secret_scope == "s"
     assert record.call_args.kwargs["run_id"] == "42"
+
+
+def test_recorded_removals_are_not_compared_again(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fakes = Fakes(monkeypatch, ())
+    silver = fakes.spark.table.return_value
+    silver.columns = ["issue_id", "issue_number", "deleted_at"]
+    live = silver.where.return_value
+    rows = live.where.return_value.where.return_value.select.return_value.collect
+    rows.return_value = [{"issue_id": 1, "issue_number": 10}]
+
+    _ = fakes.run()
+
+    # Only the rows left after the deleted_at filter are compared with GitHub.
+    silver.where.assert_called_once()
+    assert fakes.build_report.call_args.kwargs["known"] == {1: 10}

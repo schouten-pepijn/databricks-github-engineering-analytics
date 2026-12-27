@@ -204,6 +204,11 @@ class SilverIssue:
         return parsed.astimezone(UTC)
 
 
+# Set by apply_removals, never by the Bronze-to-Silver MERGE: an Issue keeps its
+# data as last seen, and these say that GitHub no longer has it.
+REMOVAL_COLUMNS = ("deleted_at", "removal_reason")
+
+
 @final
 class DeltaSilverIssueWriter:
     """Persist the latest valid GitHub issue state at Silver grain.
@@ -273,7 +278,9 @@ class DeltaSilverIssueWriter:
             + "created_at TIMESTAMP NOT NULL, "
             + "updated_at TIMESTAMP NOT NULL, "
             + "closed_at TIMESTAMP, "
-            + "source_run_id STRING NOT NULL"
+            + "source_run_id STRING NOT NULL, "
+            + "deleted_at TIMESTAMP, "
+            + "removal_reason STRING"
             + ") USING DELTA"
         )
 
@@ -286,10 +293,51 @@ class DeltaSilverIssueWriter:
                 + f"{quote_multipart_identifier(self._table_name)} "
                 + "ADD COLUMNS (author_user_id BIGINT)"
             )
+        if "deleted_at" not in existing_columns:
+            _ = self._spark.sql(
+                "ALTER TABLE "
+                + f"{quote_multipart_identifier(self._table_name)} "
+                + "ADD COLUMNS (deleted_at TIMESTAMP, removal_reason STRING)"
+            )
 
         # Switch the change feed on after the table exists and before any data
         # is written. It is not retroactive.
         ensure_change_data_feed(self._spark, self._table_name)
+
+    def apply_removals(self, *, removals_table: str, observations_table: str) -> None:
+        """Mark removed Issues and clear the mark of Issues seen again.
+
+        The state follows from the two Bronze tables alone: an Issue is removed
+        when its newest removal is after its newest observation. So repeating
+        this, or rebuilding Silver, gives the same result. Rows that already
+        agree are not touched, so no empty change reaches the change feed.
+        """
+        keys = "repository_owner, repository_name, issue_id"
+        _ = self._spark.sql(
+            f"MERGE INTO {quote_multipart_identifier(self._table_name)} AS target "
+            + "USING ("
+            + f"SELECT {keys}, "
+            + "CASE WHEN o.seen_at IS NULL OR r.removed_at > o.seen_at "
+            + "THEN r.removed_at END AS deleted_at, "
+            + "CASE WHEN o.seen_at IS NULL OR r.removed_at > o.seen_at "
+            + "THEN concat('http_', r.status) END AS removal_reason "
+            + "FROM ("
+            + f"SELECT {keys}, max(observed_at) AS removed_at, "
+            + "max_by(status, observed_at) AS status "
+            + f"FROM {quote_multipart_identifier(removals_table)} GROUP BY {keys}) r "
+            + "LEFT JOIN ("
+            + f"SELECT {keys}, max(_ingested_at) AS seen_at "
+            + f"FROM {quote_multipart_identifier(observations_table)} "
+            + f"GROUP BY {keys}) o USING ({keys})"
+            + ") AS source "
+            + "ON target.repository_owner = source.repository_owner "
+            + "AND target.repository_name = source.repository_name "
+            + "AND target.issue_id = source.issue_id "
+            # "<=>" treats two NULLs as equal.
+            + "WHEN MATCHED AND NOT (target.deleted_at <=> source.deleted_at) "
+            + "THEN UPDATE SET target.deleted_at = source.deleted_at, "
+            + "target.removal_reason = source.removal_reason"
+        )
 
     def upsert(self, records: Sequence[SilverIssue]) -> None:
         """Merge valid records without allowing one batch to duplicate a key."""

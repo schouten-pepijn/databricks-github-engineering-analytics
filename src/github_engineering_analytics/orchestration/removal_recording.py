@@ -52,9 +52,13 @@ def record_removals(
 ) -> RecordResult:
     """Append the newly confirmed removals of one repository."""
     config = PipelineConfig(catalog=require_test_catalog(catalog))
+    silver = spark.table(config.silver_issues_table)
+    # Only live Issues are compared. The column appears with the first pipeline
+    # run that knows about removals.
+    if "deleted_at" in silver.columns:
+        silver = silver.where(F.col("deleted_at").isNull())
     rows = (
-        spark.table(config.silver_issues_table)
-        .where(F.col("repository_owner") == owner)
+        silver.where(F.col("repository_owner") == owner)
         .where(F.col("repository_name") == repository)
         .select("issue_id", "issue_number")
         .collect()

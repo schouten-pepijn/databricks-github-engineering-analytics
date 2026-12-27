@@ -25,6 +25,7 @@ from github_engineering_analytics.orchestration.silver_replay import (
     ENTITIES,
     candidate_tables,
 )
+from github_engineering_analytics.silver.issues import REMOVAL_COLUMNS
 
 TEST_CATALOG = "github_engineering_analytics_test"
 LINEAGE_COLUMN = "source_run_id"
@@ -127,7 +128,8 @@ def main(first_id: str, second_id: str) -> None:
         # The candidates also carry manifest_id and replay_execution_id, which
         # describe the execution and are therefore left out. What remains is
         # the Silver contract: business columns plus the lineage column.
-        columns = live_frame.columns
+        # Replays do not apply removals, so those columns are not compared.
+        columns = [c for c in live_frame.columns if c not in REMOVAL_COLUMNS]
         business = [column for column in columns if column != LINEAGE_COLUMN]
         keys = BUSINESS_KEYS[entity]
 

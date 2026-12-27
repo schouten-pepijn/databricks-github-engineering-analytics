@@ -238,3 +238,11 @@ def test_changed_issue_keys_uses_the_constants_without_arguments(
     calls = {c.args[0]: c.args[1:] for c in passthrough_filter.call_args_list}
     assert calls[feeds[ISSUES]] == (KEY_COLUMNS, ISSUES_LINEAGE_COLUMNS)
     assert calls[feeds[LABELS]] == (ISSUE_LABEL_ROW_KEY, ISSUE_LABELS_LINEAGE_COLUMNS)
+
+
+@pytest.mark.parametrize("column", ["deleted_at", "removal_reason"])
+def test_a_removal_counts_as_a_real_change(column: str) -> None:
+    """Marking or restoring an Issue must reach the incremental consumers."""
+    columns = ["issue_id", column, "source_run_id"]
+
+    assert column in business_columns(columns, ISSUES_LINEAGE_COLUMNS)

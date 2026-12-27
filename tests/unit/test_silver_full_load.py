@@ -59,6 +59,11 @@ def test_run_bronze_to_silver_processes_all_bronze_history_when_unscoped(
     assert writer.method_calls == [
         mocker.call.ensure_table(),
         mocker.call.upsert_dataframe(transformed),
+        # After the MERGE, so an Issue seen again in this run loses its mark.
+        mocker.call.apply_removals(
+            removals_table="test_catalog.github_analytics_bronze.github_issue_removals",
+            observations_table="test_catalog.github_analytics_bronze.github_issues_raw",
+        ),
     ]
 
 

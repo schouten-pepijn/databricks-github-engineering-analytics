@@ -28,9 +28,11 @@ def main() -> None:
     spark = (
         DatabricksSession.builder.profile("databricks-dev").serverless().getOrCreate()
     )
+    silver = spark.table(PipelineConfig(catalog=CATALOG).silver_issues_table)
+    if "deleted_at" in silver.columns:
+        silver = silver.where(F.col("deleted_at").isNull())
     rows = (
-        spark.table(PipelineConfig(catalog=CATALOG).silver_issues_table)
-        .where(F.col("repository_owner") == OWNER)
+        silver.where(F.col("repository_owner") == OWNER)
         .where(F.col("repository_name") == REPOSITORY)
         .select("issue_id", "issue_number")
         .collect()
