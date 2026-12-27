@@ -172,6 +172,12 @@ output tables (`github_analytics_v2min`) are never reset: remove them **by exact
 name**. After a reset, ids written in notes or earlier output (manifests, runs)
 no longer exist as rows, and the next pipeline run is a full load again.
 
+A reset also leaves the **extension scratch schemas** alone
+(`github_analytics_s5_*` of the incremental batch and
+`github_analytics_s6_landing` of Auto Loader, with its volume, files and
+checkpoint). Remove them by exact name. After a reset their positions, landed
+files and checkpoint still describe the old data.
+
 ## Troubleshooting
 
 | Symptom | Likely cause and fix |
